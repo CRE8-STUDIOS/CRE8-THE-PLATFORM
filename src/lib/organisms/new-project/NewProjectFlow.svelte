@@ -193,17 +193,17 @@
 		method="POST"
 		action="?/create"
 		novalidate={mounted}
-		use:enhance={() => {
+		use:enhance={({ cancel }) => {
+			// Enter and Continue move to the next question; only the last step creates the project
+			if (!isLast) {
+				cancel()
+				next()
+				return
+			}
 			submitting = true
 			return async ({ update }) => {
 				await update({ reset: false })
 				submitting = false
-			}
-		}}
-		onsubmit={(event) => {
-			if (!isLast) {
-				event.preventDefault()
-				next()
 			}
 		}}
 	>
