@@ -3,7 +3,8 @@
 	import DocumentEditor from '#lib/organisms/document/DocumentEditor.svelte'
 	import MascotSays from '#lib/molecules/MascotSays.svelte'
 	import ChoiceCard from '#lib/atoms/ChoiceCard.svelte'
-	import { STATUS_TEXT } from '#lib/documents/content.js'
+	import FeedbackList from '#lib/organisms/document/FeedbackList.svelte'
+	import { STATUS_TEXT, sameContent } from '#lib/documents/content.js'
 
 	const { data, form } = $props()
 	const doc = $derived(data.doc)
@@ -15,6 +16,15 @@
 	let saveState = $state('saved')
 	/** @type {string | null} */
 	let template = $state(null)
+	/** The section a used comment belongs to, so it lights up */
+	let highlight = $state(/** @type {string | null} */ (null))
+	const debriefing = $derived(data.kind === 'debriefing' && doc?.source === 'written')
+
+	/** True when a debriefing section says something else than the briefing did */
+	const changed = (/** @type {import('#lib/documents/content.js').Section} */ section) => {
+		const before = data.briefingContent[section.id]
+		return Boolean(before) && !sameContent(section.content, before)
+	}
 	const saveText = $derived(
 		{
 			waiting: 'Changes not saved yet',
@@ -35,8 +45,9 @@
 				<h1>{name}</h1>
 				{#if doc}
 					<p aria-live="polite">
-						{STATUS_TEXT[doc.status]} · version {doc.version}{#if editable}
-							· {saveText}{/if}
+						{[STATUS_TEXT[doc.status], `version ${doc.version}`, editable ? saveText : null]
+							.filter(Boolean)
+							.join(' · ')}
 					</p>
 				{/if}
 			</div>
@@ -162,17 +173,47 @@
 				make a new version.
 			</p>
 		{/if}
-		{#key `${doc.id}-${editable}`}
-			<DocumentEditor
-				{doc}
-				kind={data.kind}
-				project={data.project}
-				fromText={data.fromText}
-				pictures={data.pictures}
-				{editable}
-				onsave={(state) => (saveState = state)}
-			/>
-		{/key}
+		<div class={['doc-work', { 'with-feedback': debriefing }]}>
+			{#if debriefing}
+				<aside class="doc-feedback">
+					<FeedbackList
+						client={data.project.client ?? 'your client'}
+						comments={data.feedback}
+						projectId={data.project.id}
+						requestMade={Boolean(form && 'requestMade' in form)}
+						onuse={(section) => {
+							highlight = section
+							document
+								.getElementById(`section-${section}`)
+								?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+						}}
+					/>
+				</aside>
+			{/if}
+			{#key `${doc.id}-${editable}`}
+				<DocumentEditor
+					{doc}
+					kind={data.kind}
+					project={data.project}
+					fromText={data.fromText}
+					pictures={data.pictures}
+					{editable}
+					{highlight}
+					onsave={(state) => (saveState = state)}
+				>
+					{#snippet extra(section)}
+						{#if debriefing && changed(section)}
+							<span class="doc-changed">Changed after feedback</span>
+						{/if}
+						{#if debriefing}
+							{#each data.feedback.filter((comment) => comment.section === section.id && comment.used) as comment (comment.id)}
+								<blockquote class="doc-quote">{comment.body}</blockquote>
+							{/each}
+						{/if}
+					{/snippet}
+				</DocumentEditor>
+			{/key}
+		</div>
 		{#if editable && data.kind === 'briefing'}
 			<form class="doc-template" method="POST" action="?/saveTemplate" use:enhance>
 				<label for="template-name">Save these sections as a template</label>
@@ -329,6 +370,52 @@
 		border: var(--line-quiet);
 		border-radius: var(--radius-pill);
 		background: transparent;
+	}
+
+	.doc-work.with-feedback {
+		display: grid;
+		grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+		gap: var(--space-xl);
+		align-items: start;
+	}
+
+	.doc-feedback {
+		position: sticky;
+		inset-block-start: var(--space-m);
+		max-block-size: calc(100dvh - 2 * var(--space-m));
+		overflow-y: auto;
+	}
+
+	.doc-changed {
+		position: absolute;
+		inset-block-start: -0.6rem;
+		inset-inline-end: var(--space-s);
+		padding-inline: var(--space-xs);
+		background-color: #fffef8;
+		color: #2e64b8;
+		font-size: var(--font-size-agenda-label);
+		font-weight: 700;
+		letter-spacing: var(--letter-spacing-label);
+		text-transform: uppercase;
+	}
+
+	.doc-quote {
+		margin: 0;
+		padding: var(--space-xs) var(--space-s);
+		border-inline-start: var(--line-width-strong) solid #2e64b8;
+		color: #5e584e;
+		font-size: 0.8125rem;
+	}
+
+	@media (width < 72rem) {
+		.doc-work.with-feedback {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.doc-feedback {
+			position: static;
+			max-block-size: none;
+		}
 	}
 
 	.doc-uploaded object {
