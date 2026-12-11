@@ -30,7 +30,7 @@
 	const details = $derived(meta.filter(Boolean))
 </script>
 
-<article class="project-card card rough-edge" class:calm={who !== null || progress !== null}>
+<article class={['project-card', who !== null || progress !== null ? 'calm' : 'card rough-edge']}>
 	<div class="project-card-top">
 		<h3 class="project-card-title">
 			{#if color}<span class="project-card-dot" style:background-color={color} aria-hidden="true"
@@ -67,10 +67,8 @@
 	.project-card.calm {
 		min-block-size: 11rem;
 		border: var(--line);
+		padding: var(--space-m);
 		border-radius: var(--radius-item);
-		background: transparent;
-		box-shadow: none;
-		filter: none;
 	}
 
 	.project-card-top {
