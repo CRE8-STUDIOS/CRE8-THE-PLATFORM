@@ -8,6 +8,7 @@ import {
 } from '#lib/documents/content.js'
 import { DOCUMENTS_BUCKET, latestDocument, withImageLinks } from '#lib/server/documents.js'
 import { shortDate } from '#lib/projects/helpers.js'
+import { sendDocumentEmail } from '#lib/server/email.js'
 
 /** @typedef {import('#lib/documents/content.js').Section} Section */
 
@@ -27,7 +28,8 @@ export const load = async ({ locals, params }) => {
 		doc,
 		briefing,
 		{ data: templates },
-		{ data: boards }
+		{ data: boards },
+		{ count: portalCount }
 	] = await Promise.all([
 		supabase
 			.from('projects')
@@ -49,6 +51,10 @@ export const load = async ({ locals, params }) => {
 		supabase
 			.from('moodboards')
 			.select('title, moodboard_items(id, type, image_path)')
+			.eq('project_id', params.id),
+		supabase
+			.from('portal_access')
+			.select('id', { count: 'exact', head: true })
 			.eq('project_id', params.id)
 	])
 	if (!project) error(404, 'Project not found')
@@ -100,6 +106,8 @@ export const load = async ({ locals, params }) => {
 				}
 			: null,
 		fileUrl,
+		canSend: project.project_type === 'client',
+		hasPortal: (portalCount ?? 0) > 0,
 		hasBriefing: Boolean(
 			briefing &&
 			(briefing.source === 'uploaded' ||
@@ -208,6 +216,50 @@ export const actions = {
 		})
 		if (insertError) return failWith(insertError)
 		redirect(303, `/projects/${params.id}/docs/${kind}`)
+	},
+
+	/** Puts the document in the client portal; the email follows once email is connected */
+	send: async ({ locals, params }) => {
+		const { supabase, user } = locals
+		const kind = kindOf(params.kind)
+		const doc = await latestDocument(supabase, params.id, kind)
+		if (!doc || doc.status !== 'draft') return failMessage('Only a draft can be sent.')
+		const written = /** @type {Section[]} */ (doc.sections ?? []).some((section) =>
+			hasContent(section.content)
+		)
+		if (doc.source === 'written' && !written) return failMessage('Write something first.')
+
+		const [{ data: access }, { data: project }, { data: profile }] = await Promise.all([
+			supabase
+				.from('portal_access')
+				.select('invited_email')
+				.eq('project_id', params.id)
+				.limit(1)
+				.maybeSingle(),
+			supabase.from('projects').select('title, project_type').eq('id', params.id).single(),
+			supabase
+				.from('profiles')
+				.select('name, business_name')
+				.eq('id', user?.id ?? '')
+				.single()
+		])
+		if (project?.project_type !== 'client')
+			return failMessage('Only client projects have a portal to send to.')
+		if (!access) return failMessage('Invite the client to the portal first.', { needsPortal: true })
+
+		const { error: sendError } = await supabase
+			.from('project_documents')
+			.update({ status: 'sent', sent_at: new Date().toISOString(), client_note: null })
+			.eq('id', doc.id)
+		if (sendError) return failWith(sendError)
+
+		await sendDocumentEmail({
+			to: access.invited_email,
+			project: project.title,
+			kind,
+			freelancer: profile?.business_name || profile?.name || ''
+		})
+		return { success: 'Sent.', sent: true }
 	},
 
 	/** After sending, changes go into a new version; the sent one stays as it was */
