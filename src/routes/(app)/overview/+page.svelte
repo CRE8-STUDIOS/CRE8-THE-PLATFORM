@@ -40,7 +40,7 @@
 	</header>
 
 	{#if data.empty}
-		<FirstDay newProjectHref="/projects#new-project" />
+		<FirstDay newProjectHref="/projects/new" />
 	{:else}
 		<div class="overview-now">
 			<RightNow now={data.rightNow} />
