@@ -1,7 +1,7 @@
 <script>
 	import { page } from '$app/state'
 	import ProjectHeader from '#lib/organisms/ProjectHeader.svelte'
-	import ClockPrompt from '#lib/organisms/ClockPrompt.svelte'
+	import AutoClockIn from '#lib/molecules/AutoClockIn.svelte'
 	import ProjectTabs from '#lib/molecules/ProjectTabs.svelte'
 	import HelpBubble from '#lib/molecules/HelpBubble.svelte'
 
@@ -25,13 +25,11 @@
 	</ProjectTabs>
 </div>
 
-{#if project.status !== 'archived'}
-	<ClockPrompt
+{#if project.status !== 'archived' && profile?.clock_in_mode === 'auto'}
+	<AutoClockIn
 		projectId={project.id}
-		projectTitle={project.title}
-		mode={profile?.clock_in_mode ?? 'ask'}
 		running={clock?.project_id === project.id}
-		current={page.url.pathname}
+		redirectTo={page.url.pathname}
 	/>
 {/if}
 
