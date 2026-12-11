@@ -6,8 +6,11 @@
 
 	const { data, children } = $props()
 	const { clock, supabase, timezone, profile } = $derived(data)
+	/** Welcome, onboarding and focus pages (like a new project) have no sidebar */
 	const bare = $derived(
-		(page.route.id?.endsWith('/welcome') ?? false) || Boolean(page.data.onboarding)
+		(page.route.id?.endsWith('/welcome') ?? false) ||
+			Boolean(page.data.onboarding) ||
+			Boolean(page.data.focus)
 	)
 </script>
 
