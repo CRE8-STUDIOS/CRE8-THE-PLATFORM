@@ -20,7 +20,6 @@ export const projectFromForm = (/** @type {FormData} */ formData) => {
 	if (has('start_date')) fields.start_date = text(formData, 'start_date')
 	if (has('deadline')) fields.deadline = text(formData, 'deadline')
 	if (has('color')) fields.color = text(formData, 'color')
-	if (has('briefing')) fields.briefing = text(formData, 'briefing')
 
 	return /** @type {import('#lib/database.types.js').TablesUpdate<'projects'> & { title?: string }} */ (
 		fields

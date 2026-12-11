@@ -4,7 +4,12 @@ import { whoText, deadlineShort } from '#lib/projects/helpers.js'
 /** @type {import('./$types').LayoutServerLoad} */
 export const load = async ({ locals, params }) => {
 	const { supabase } = locals
-	const [{ data: project }, { count: waitingRequests }, { data: contract }] = await Promise.all([
+	const [
+		{ data: project },
+		{ count: waitingRequests },
+		{ data: contract },
+		{ count: answeredDocs }
+	] = await Promise.all([
 		supabase
 			.from('projects')
 			.select('*, clients(id, name, email)')
@@ -15,7 +20,12 @@ export const load = async ({ locals, params }) => {
 			.select('id', { count: 'exact', head: true })
 			.eq('project_id', params.id)
 			.eq('status', 'requested'),
-		supabase.from('contracts').select('status').eq('project_id', params.id).maybeSingle()
+		supabase.from('contracts').select('status').eq('project_id', params.id).maybeSingle(),
+		supabase
+			.from('project_documents')
+			.select('id', { count: 'exact', head: true })
+			.eq('project_id', params.id)
+			.in('status', ['feedback', 'changes_requested'])
 	])
 	if (!project) error(404, 'Project not found')
 
@@ -43,7 +53,7 @@ export const load = async ({ locals, params }) => {
 			href: `${base}/docs`,
 			text: paid ? 'Docs & agreements' : 'Docs',
 			help: 'Your briefing, debriefing and the deal: contract, feedback rounds and who may use the work for how long.',
-			badge: contract?.status === 'sent' ? 1 : 0,
+			badge: (contract?.status === 'sent' ? 1 : 0) + (answeredDocs ?? 0),
 			also: [`${base}/contract`]
 		},
 		...(paid

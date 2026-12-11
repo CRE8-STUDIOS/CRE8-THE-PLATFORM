@@ -18,29 +18,39 @@
 {#if form?.message}<p class="docs-error" role="alert">{form.message}</p>{/if}
 
 <CalmSection id="docs-documents" heading="Documents">
-	<form class="docs-doc" method="POST" action="?/briefing" use:enhance={keep}>
-		<label for="briefing">Briefing</label>
-		<p class="docs-quiet">
-			{paid ? 'What the client asks for, in their words.' : 'What you want to make and why.'}
-		</p>
-		<textarea id="briefing" name="briefing" rows="6">{project.briefing ?? ''}</textarea>
-		<button>Save briefing</button>
-	</form>
-
+	<div class="docs-row">
+		<div>
+			<p class="docs-name">Briefing</p>
+			<p class="docs-quiet">
+				{data.documents.briefing?.line ??
+					(paid
+						? 'What the client asks for. You send it, they comment.'
+						: 'What you want to make and why.')}
+			</p>
+		</div>
+		<a class="docs-button" href="{base}/docs/briefing">
+			{data.documents.briefing ? 'Open' : 'Write'}
+		</a>
+	</div>
 	{#if project.project_type !== 'personal'}
-		<form class="docs-doc" method="POST" action="?/debriefing" use:enhance={keep}>
-			<label for="debriefing">Debriefing</label>
-			<p class="docs-quiet">Your version back, so you both agree on what you will make.</p>
-			<textarea id="debriefing" name="debriefing" rows="5">{project.debriefing ?? ''}</textarea>
-			{#if project.debriefing_approved_at}
-				<input type="hidden" name="approved_at" value={project.debriefing_approved_at} />
+		<div class="docs-row">
+			<div>
+				<p class="docs-name">Debriefing</p>
+				<p class="docs-quiet">
+					{data.documents.debriefing?.line ??
+						(data.documents.briefing
+							? 'Your version back, made from the feedback on the briefing.'
+							: 'Comes after the briefing.')}
+				</p>
+			</div>
+			{#if data.documents.debriefing}
+				<a class="docs-button" href="{base}/docs/debriefing">Open</a>
+			{:else if data.documents.briefing}
+				<a class="docs-button" href="{base}/docs/debriefing">Make the debriefing</a>
+			{:else}
+				<span class="docs-quiet">After the briefing</span>
 			{/if}
-			<label class="docs-check">
-				<input type="checkbox" name="approved" checked={Boolean(project.debriefing_approved_at)} />
-				{paid ? 'The client approved it' : 'We both agree on it'}
-			</label>
-			<button>Save debriefing</button>
-		</form>
+		</div>
 	{/if}
 </CalmSection>
 
@@ -123,15 +133,6 @@
 		font-size: var(--font-size-small);
 	}
 
-	.docs-doc {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-xs);
-		padding-block-end: var(--space-m);
-		border-block-end: var(--line-quiet);
-	}
-
-	.docs-doc > label:first-child,
 	.docs-name {
 		font-size: var(--font-size-body);
 		font-weight: 700;
@@ -140,21 +141,6 @@
 	.docs-quiet {
 		color: var(--color-text-calm);
 		font-size: var(--font-size-agenda-meta);
-	}
-
-	textarea {
-		border: var(--line-quiet);
-		border-radius: var(--radius-item);
-		background: transparent;
-		line-height: 1.6;
-	}
-
-	.docs-check {
-		display: flex;
-		align-items: center;
-		gap: var(--space-xs);
-		min-block-size: var(--size-touch);
-		font-size: var(--font-size-small);
 	}
 
 	button,

@@ -36,6 +36,19 @@ export const STEP_TAB = {
 	board_tasks: 'board'
 }
 
+/**
+ * Where a step goes when you click it. The Briefing and Debriefing steps open
+ * their document straight away; other steps open the tab of their type.
+ * @param {{ label: string, step_type: StepType }} step
+ * @param {string} base the project address, like /projects/123
+ */
+export const stepHref = (step, base) => {
+	const name = step.label.trim().toLowerCase()
+	if (name === 'briefing' || name === 'debriefing') return `${base}/docs/${name}`
+	const tab = STEP_TAB[step.step_type]
+	return tab ? `${base}/${tab}` : null
+}
+
 /** The workflow a freelancer starts with when they did not set their own */
 export const DEFAULT_WORKFLOW = /** @type {{ label: string, step_type: StepType }[]} */ ([
 	{ label: 'Briefing', step_type: 'document' },
@@ -229,8 +242,7 @@ export const nextStepMessage = ({ step, nothingDone, client, tasks, waiting, bas
 		}
 
 	const kicker = nothingDone ? "Let's start" : 'Next step'
-	const tab = STEP_TAB[step.step_type]
-	const href = tab ? `${base}/${tab}` : base
+	const href = stepHref(step, base) ?? base
 
 	if (step.step_type === 'document')
 		return {

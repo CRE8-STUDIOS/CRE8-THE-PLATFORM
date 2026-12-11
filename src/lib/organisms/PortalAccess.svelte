@@ -17,9 +17,9 @@
 <section class="portal-access card rough-edge">
 	<Heading>Client portal access</Heading>
 	<p>
-		Invited clients see this project's title, dates, briefing, visible updates, shared files,
-		visible moodboards, and the contract, requests and facturen once you send them. Never your
-		hours, notes, expenses or price.
+		Invited clients see this project's title, dates, the documents you send, visible updates, shared
+		files, visible moodboards, and the contract, requests and facturen once you send them. Never
+		your hours, notes, expenses or price.
 	</p>
 	<ul>
 		{#each access as { id, invited_email, accepted_at, last_seen_at } (id)}

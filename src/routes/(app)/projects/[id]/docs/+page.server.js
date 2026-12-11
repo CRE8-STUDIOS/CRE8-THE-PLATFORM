@@ -1,26 +1,12 @@
-import { id, text, number, checkbox, failMessage, failWith } from '#lib/server/form.js'
+import { id, text, number, failMessage, failWith } from '#lib/server/form.js'
 import { shortDate } from '#lib/projects/helpers.js'
-
-/**
- * Ticks off the step with this name when it is not done yet,
- * so writing the briefing also moves the workflow on.
- */
-const completeStep = async (
-	/** @type {App.Locals['supabase']} */ supabase,
-	/** @type {string} */ projectId,
-	/** @type {string} */ label
-) =>
-	supabase
-		.from('project_steps')
-		.update({ completed_at: new Date().toISOString() })
-		.eq('project_id', projectId)
-		.ilike('label', label)
-		.is('completed_at', null)
+import { projectDocuments } from '#lib/server/documents.js'
+import { STATUS_TEXT } from '#lib/documents/content.js'
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ locals, params }) => {
 	const { supabase } = locals
-	const [{ data: contract }, { data: rights }] = await Promise.all([
+	const [{ data: contract }, { data: rights }, documents] = await Promise.all([
 		supabase
 			.from('contracts')
 			.select('status, sent_at, signed_at')
@@ -30,8 +16,18 @@ export const load = async ({ locals, params }) => {
 			.from('usage_rights')
 			.select('id, description, channels, valid_until')
 			.eq('project_id', params.id)
-			.order('valid_until', { nullsFirst: false })
+			.order('valid_until', { nullsFirst: false }),
+		projectDocuments(supabase, params.id)
 	])
+
+	/** One row per document for the list on this tab */
+	const row = (/** @type {Awaited<ReturnType<typeof projectDocuments>>['briefing']} */ doc) =>
+		doc
+			? {
+					status: doc.status,
+					line: `${STATUS_TEXT[doc.status]} · version ${doc.version}${doc.source === 'uploaded' ? ' · uploaded PDF' : ''}`
+				}
+			: null
 
 	return {
 		calm: true,
@@ -46,6 +42,7 @@ export const load = async ({ locals, params }) => {
 								: 'Draft, not sent yet'
 				}
 			: null,
+		documents: { briefing: row(documents.briefing), debriefing: row(documents.debriefing) },
 		rights: (rights ?? []).map((right) => ({
 			...right,
 			until: right.valid_until ? `until ${shortDate(right.valid_until)}` : 'no end date'
@@ -55,34 +52,6 @@ export const load = async ({ locals, params }) => {
 
 /** @type {import('./$types').Actions} */
 export const actions = {
-	briefing: async ({ request, locals, params }) => {
-		const briefing = text(await request.formData(), 'briefing')
-		const { error } = await locals.supabase
-			.from('projects')
-			.update({ briefing })
-			.eq('id', params.id)
-		if (error) return failWith(error)
-		if (briefing) await completeStep(locals.supabase, params.id, 'briefing')
-		return { success: 'Saved.' }
-	},
-
-	debriefing: async ({ request, locals, params }) => {
-		const formData = await request.formData()
-		const approved = checkbox(formData, 'approved')
-		const { error } = await locals.supabase
-			.from('projects')
-			.update({
-				debriefing: text(formData, 'debriefing'),
-				debriefing_approved_at: approved
-					? (text(formData, 'approved_at') ?? new Date().toISOString())
-					: null
-			})
-			.eq('id', params.id)
-		if (error) return failWith(error)
-		if (approved) await completeStep(locals.supabase, params.id, 'debriefing')
-		return { success: 'Saved.' }
-	},
-
 	rounds: async ({ request, locals, params }) => {
 		const formData = await request.formData()
 		const included = number(formData, 'feedback_rounds_included')

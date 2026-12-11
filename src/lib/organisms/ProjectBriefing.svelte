@@ -1,8 +1,7 @@
 <script>
-	import Heading from '#lib/atoms/Heading.svelte'
 	import StatusLabel from '#lib/atoms/StatusLabel.svelte'
 
-	/** @type {{ project: { freelancer_name: string | null, status: string, start_date: string | null, deadline: string | null, briefing: string | null } }} */
+	/** @type {{ project: { freelancer_name: string | null, status: string, start_date: string | null, deadline: string | null } }} */
 	const { project } = $props()
 </script>
 
@@ -15,10 +14,6 @@
 				· deadline {project.deadline}{/if}
 		</span>
 	</p>
-	{#if project.briefing}
-		<Heading>Briefing</Heading>
-		<p class="project-briefing-text">{project.briefing}</p>
-	{/if}
 </section>
 
 <style>
@@ -27,9 +22,5 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-xs);
-	}
-
-	.project-briefing-text {
-		white-space: pre-wrap;
 	}
 </style>

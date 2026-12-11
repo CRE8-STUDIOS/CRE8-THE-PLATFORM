@@ -3,15 +3,44 @@ import { id, text, number, checkbox, oneOf, failMessage, failWith } from '#lib/s
 import { projectFromForm, clientOptions } from '#lib/server/projects.js'
 import { PROJECT_STATUSES, toOptions } from '#lib/utils/constants.js'
 import { todayIn } from '#lib/utils/dates.js'
+import { projectDocuments } from '#lib/server/documents.js'
 import {
 	STEP_TYPES,
 	STEP_TYPE_LABELS,
-	STEP_TAB,
+	stepHref,
 	currentStep,
 	daysUntil,
 	nextStepMessage,
 	workflowProgress
 } from '#lib/projects/helpers.js'
+
+/**
+ * When the client answered on a document, that comes first on the overview.
+ * @param {Awaited<ReturnType<typeof projectDocuments>>} documents
+ * @param {string} client
+ * @param {string} base
+ */
+const documentMessage = ({ briefing, debriefing }, client, base) => {
+	if (debriefing?.status === 'changes_requested')
+		return {
+			kicker: `${client} asked for changes`,
+			text: `${client} wants changes in the debriefing. Make a new version.`,
+			action: { label: 'Open the debriefing', href: `${base}/docs/debriefing`, strong: true }
+		}
+	if (briefing?.status === 'feedback' && !debriefing)
+		return {
+			kicker: 'Feedback is in',
+			text: `${client} sent feedback on the briefing. Turn it into the debriefing.`,
+			action: { label: 'Make the debriefing', href: `${base}/docs/debriefing`, strong: true }
+		}
+	if (debriefing?.status === 'sent' || (briefing?.status === 'sent' && !debriefing))
+		return {
+			kicker: `Waiting on ${client}`,
+			text: `${client} has the ${debriefing?.status === 'sent' ? 'debriefing to approve' : 'briefing to comment on'}.`,
+			action: null
+		}
+	return null
+}
 
 /** @param {string | null} iso @param {string} today */
 const daysSince = (iso, today) => (iso ? -daysUntil(iso.slice(0, 10), today) : 0)
@@ -59,6 +88,7 @@ export const load = async ({ locals, params, parent, url }) => {
 			.maybeSingle(),
 		clientOptions(supabase)
 	])
+	const documents = await projectDocuments(supabase, params.id)
 
 	const list = steps ?? []
 	const board = cards ?? []
@@ -87,18 +117,20 @@ export const load = async ({ locals, params, parent, url }) => {
 		progress,
 		tasks,
 		daysLeft: project.deadline ? daysUntil(project.deadline, today) : null,
-		message: nextStepMessage({
-			step: current,
-			nothingDone: progress.done === 0 && tasks.done === 0,
-			client: project.clients?.name ?? null,
-			tasks,
-			waiting,
-			base
-		}),
+		message:
+			documentMessage(documents, project.clients?.name ?? 'Your client', base) ??
+			nextStepMessage({
+				step: current,
+				nothingDone: progress.done === 0 && tasks.done === 0,
+				client: project.clients?.name ?? null,
+				tasks,
+				waiting,
+				base
+			}),
 		steps: list.map((step, index) => ({
 			...step,
 			typeLabel: STEP_TYPE_LABELS[step.step_type],
-			href: STEP_TAB[step.step_type] ? `${base}/${STEP_TAB[step.step_type]}` : null,
+			href: stepHref(step, base),
 			current: step.id === current?.id,
 			part: progress.parts[index],
 			status: step.completed_at
