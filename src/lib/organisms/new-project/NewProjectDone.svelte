@@ -36,7 +36,10 @@
 <section class="project-done" aria-labelledby="project-done-title">
 	<MascotSays big size="4.5rem"><p>Boom. Project made.</p></MascotSays>
 	<h1 id="project-done-title">{title} is made.</h1>
-	<p class="project-done-intro">Saved as Draft. Here's what's next on the project page:</p>
+	<p class="project-done-intro">
+		Saved as Draft. Start with the briefing now, or later from the project page. This is what comes
+		next:
+	</p>
 	<ul>
 		{#each steps as step (step.label)}
 			<li>
@@ -47,8 +50,8 @@
 		{/each}
 	</ul>
 	<div class="project-done-actions">
-		<a class="button button-secondary" href="/projects">All projects</a>
-		<a class="button button-primary" href="/projects/{id}">Open project</a>
+		<a class="button button-secondary" href="/projects/{id}">Open project</a>
+		<a class="button button-primary" href="/projects/{id}/docs/briefing">Write the briefing</a>
 	</div>
 </section>
 
