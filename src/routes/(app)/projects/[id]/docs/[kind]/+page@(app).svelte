@@ -43,6 +43,18 @@
 		</div>
 		{#if doc}
 			<div class="doc-top-actions">
+				<a class="doc-button" href="/projects/{data.project.id}/docs/{data.kind}/pdf" download>
+					Download PDF
+				</a>
+				{#if doc.status === 'draft' && data.canSend}
+					<form method="POST" action="?/send" use:enhance>
+						<button class="doc-button strong">
+							{data.kind === 'debriefing'
+								? `Send to ${data.project.client ?? 'client'} to approve`
+								: `Send to ${data.project.client ?? 'client'}`}
+						</button>
+					</form>
+				{/if}
 				{#if editable}
 					<form method="POST" action="?/discard" use:enhance>
 						<button class="doc-button quiet">Throw away draft</button>
@@ -56,7 +68,22 @@
 		{/if}
 	</header>
 
-	{#if form?.message}<p class="doc-error" role="alert">{form.message}</p>{/if}
+	{#if form?.message}
+		<p class="doc-error" role="alert">
+			{form.message}
+			{#if form && 'needsPortal' in form}<a href="/projects/{data.project.id}/portal">
+					Invite them to the portal
+				</a>{/if}
+		</p>
+	{/if}
+	{#if form?.sent}
+		<p class="doc-note" role="status">
+			Sent. {data.project.client ?? 'Your client'} can now read it in the portal{data.kind ===
+			'briefing'
+				? ' and comment per section'
+				: ' and approve it or ask for changes'}. Email is not connected yet, so let them know.
+		</p>
+	{/if}
 
 	{#if !doc}
 		<section class="doc-start" aria-labelledby="doc-start-title">
@@ -222,7 +249,6 @@
 	}
 
 	.doc-button.strong {
-		align-self: flex-start;
 		background-color: var(--color-button-primary);
 		color: var(--color-button-primary-text);
 	}
@@ -249,6 +275,10 @@
 		flex-direction: column;
 		gap: var(--space-l);
 		max-inline-size: 48rem;
+	}
+
+	.doc-start-form .doc-button.strong {
+		align-self: flex-start;
 	}
 
 	.doc-start-form {
