@@ -9,15 +9,27 @@
 	import PortalInvoices from '#lib/organisms/PortalInvoices.svelte'
 	import FileList from '#lib/organisms/FileList.svelte'
 	import PortalMoodboards from '#lib/organisms/PortalMoodboards.svelte'
+	import PortalDocuments from '#lib/organisms/PortalDocuments.svelte'
 
 	const { data, form } = $props()
-	const { project, updates, contract, requests, meetings, slots, invoices, files, boards } =
-		$derived(data)
+	const {
+		project,
+		updates,
+		contract,
+		requests,
+		meetings,
+		slots,
+		invoices,
+		files,
+		boards,
+		documents
+	} = $derived(data)
 </script>
 
 <PageHeader title={project.title} back={{ href: '/portal', text: 'My projects' }} />
 <div class="card-grid portal-project">
 	<FormNotice {form} />
+	<PortalDocuments projectId={project.project_id} {documents} />
 	<ProjectBriefing {project} />
 	<UpdateList {updates} editable={false} title="Progress" />
 	<PortalContract {contract} />

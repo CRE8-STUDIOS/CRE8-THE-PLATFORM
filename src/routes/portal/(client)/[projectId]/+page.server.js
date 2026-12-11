@@ -68,6 +68,17 @@ export const load = async ({ locals, params }) => {
 				.order('position')
 		: { data: [] }
 
+	// Briefing and debriefing: the newest version the client may see (drafts are hidden by RLS)
+	const { data: docRows } = await supabase
+		.from('project_documents')
+		.select('kind, status, version')
+		.eq('project_id', projectId)
+		.order('version', { ascending: false })
+	/** @type {{ kind: string, status: string, version: number }[]} */
+	const documents = []
+	for (const row of docRows ?? [])
+		if (!documents.some((doc) => doc.kind === row.kind)) documents.push(row)
+
 	const boardList = boards.data ?? []
 	const fileList = files.data ?? []
 	const [fileUrls, imageUrls] = await Promise.all([
@@ -86,6 +97,7 @@ export const load = async ({ locals, params }) => {
 	])
 
 	return {
+		documents: documents.sort((a) => (a.kind === 'briefing' ? -1 : 1)),
 		project,
 		updates: updates.data ?? [],
 		contract: contract.data,
