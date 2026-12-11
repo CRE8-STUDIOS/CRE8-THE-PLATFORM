@@ -531,6 +531,104 @@ export type Database = {
           },
         ]
       }
+      document_comments: {
+        Row: {
+          author: Database["public"]["Enums"]["comment_author"]
+          body: string
+          client_account_id: string | null
+          created_at: string
+          document_id: string
+          id: string
+          section_id: string
+          used_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author?: Database["public"]["Enums"]["comment_author"]
+          body: string
+          client_account_id?: string | null
+          created_at?: string
+          document_id: string
+          id?: string
+          section_id: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          author?: Database["public"]["Enums"]["comment_author"]
+          body?: string
+          client_account_id?: string | null
+          created_at?: string
+          document_id?: string
+          id?: string
+          section_id?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_comments_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_comments_document_id_user_id_fkey"
+            columns: ["document_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "project_documents"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "document_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_templates: {
+        Row: {
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["document_kind"]
+          name: string
+          sections: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["document_kind"]
+          name: string
+          sections?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["document_kind"]
+          name?: string
+          sections?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_templates_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       expenses: {
         Row: {
           amount_excl_vat: number
@@ -1251,6 +1349,86 @@ export type Database = {
           workspace_matches_assistant?: boolean
         }
         Relationships: []
+      }
+      project_documents: {
+        Row: {
+          approved_at: string | null
+          based_on_id: string | null
+          client_note: string | null
+          created_at: string
+          feedback_at: string | null
+          file_path: string | null
+          id: string
+          kind: Database["public"]["Enums"]["document_kind"]
+          project_id: string
+          sections: NonNullable<Json>
+          sent_at: string | null
+          source: Database["public"]["Enums"]["document_source"]
+          status: Database["public"]["Enums"]["document_status"]
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          based_on_id?: string | null
+          client_note?: string | null
+          created_at?: string
+          feedback_at?: string | null
+          file_path?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["document_kind"]
+          project_id: string
+          sections?: NonNullable<Json>
+          sent_at?: string | null
+          source?: Database["public"]["Enums"]["document_source"]
+          status?: Database["public"]["Enums"]["document_status"]
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Update: {
+          approved_at?: string | null
+          based_on_id?: string | null
+          client_note?: string | null
+          created_at?: string
+          feedback_at?: string | null
+          file_path?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["document_kind"]
+          project_id?: string
+          sections?: NonNullable<Json>
+          sent_at?: string | null
+          source?: Database["public"]["Enums"]["document_source"]
+          status?: Database["public"]["Enums"]["document_status"]
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_documents_based_on_id_fkey"
+            columns: ["based_on_id"]
+            isOneToOne: false
+            referencedRelation: "project_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_documents_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "project_documents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       project_files: {
         Row: {
@@ -2047,6 +2225,26 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      client_comment_document: {
+        Args: { p_body: string; p_document_id: string; p_section_id: string }
+        Returns: {
+          author: Database["public"]["Enums"]["comment_author"]
+          body: string
+          client_account_id: string | null
+          created_at: string
+          document_id: string
+          id: string
+          section_id: string
+          used_at: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "document_comments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       client_create_request: {
         Args: { p_description?: string; p_project_id: string; p_title: string }
         Returns: {
@@ -2077,7 +2275,65 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      client_delete_comment: {
+        Args: { p_comment_id: string }
+        Returns: undefined
+      }
       client_has_project: { Args: { p_project_id: string }; Returns: boolean }
+      client_respond_document: {
+        Args: { p_approve: boolean; p_document_id: string; p_note?: string }
+        Returns: {
+          approved_at: string | null
+          based_on_id: string | null
+          client_note: string | null
+          created_at: string
+          feedback_at: string | null
+          file_path: string | null
+          id: string
+          kind: Database["public"]["Enums"]["document_kind"]
+          project_id: string
+          sections: NonNullable<Json>
+          sent_at: string | null
+          source: Database["public"]["Enums"]["document_source"]
+          status: Database["public"]["Enums"]["document_status"]
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "project_documents"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      client_send_feedback: {
+        Args: { p_document_id: string }
+        Returns: {
+          approved_at: string | null
+          based_on_id: string | null
+          client_note: string | null
+          created_at: string
+          feedback_at: string | null
+          file_path: string | null
+          id: string
+          kind: Database["public"]["Enums"]["document_kind"]
+          project_id: string
+          sections: NonNullable<Json>
+          sent_at: string | null
+          source: Database["public"]["Enums"]["document_source"]
+          status: Database["public"]["Enums"]["document_status"]
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "project_documents"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       clock_heartbeat: { Args: Record<PropertyKey, never>; Returns: undefined }
       clock_in: {
         Args: {
@@ -2308,7 +2564,16 @@ export type Database = {
       clock_in_mode: "ask" | "auto" | "off"
       clock_start_source: "manual" | "prompt" | "auto"
       clock_stop_reason: "manual" | "switch" | "no_answer" | "inactive"
+      comment_author: "client" | "freelancer"
       contract_status: "draft" | "sent" | "signed"
+      document_kind: "briefing" | "debriefing"
+      document_source: "written" | "uploaded"
+      document_status:
+        | "draft"
+        | "sent"
+        | "feedback"
+        | "approved"
+        | "changes_requested"
       energy_type: "creative" | "admin" | "other"
       guide_track: "app" | "money"
       invoice_status: "draft" | "sent" | "paid"
@@ -2477,7 +2742,17 @@ export const Constants = {
       clock_in_mode: ["ask", "auto", "off"],
       clock_start_source: ["manual", "prompt", "auto"],
       clock_stop_reason: ["manual", "switch", "no_answer", "inactive"],
+      comment_author: ["client", "freelancer"],
       contract_status: ["draft", "sent", "signed"],
+      document_kind: ["briefing", "debriefing"],
+      document_source: ["written", "uploaded"],
+      document_status: [
+        "draft",
+        "sent",
+        "feedback",
+        "approved",
+        "changes_requested",
+      ],
       energy_type: ["creative", "admin", "other"],
       guide_track: ["app", "money"],
       invoice_status: ["draft", "sent", "paid"],
