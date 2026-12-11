@@ -1,28 +1,72 @@
 import { error } from '@sveltejs/kit'
+import { whoText, deadlineShort } from '#lib/projects/helpers.js'
 
 /** @type {import('./$types').LayoutServerLoad} */
 export const load = async ({ locals, params }) => {
-	const { data: project } = await locals.supabase
-		.from('projects')
-		.select('*, clients(id, name, email)')
-		.eq('id', params.id)
-		.maybeSingle()
+	const { supabase } = locals
+	const [{ data: project }, { count: waitingRequests }, { data: contract }] = await Promise.all([
+		supabase
+			.from('projects')
+			.select('*, clients(id, name, email)')
+			.eq('id', params.id)
+			.maybeSingle(),
+		supabase
+			.from('requests')
+			.select('id', { count: 'exact', head: true })
+			.eq('project_id', params.id)
+			.eq('status', 'requested'),
+		supabase.from('contracts').select('status').eq('project_id', params.id).maybeSingle()
+	])
 	if (!project) error(404, 'Project not found')
 
 	const base = `/projects/${project.id}`
+	const paid = project.project_type === 'client'
+
+	const tabs = [
+		{
+			href: base,
+			text: 'Overview',
+			help: 'How far the project is, and what to do next. Change the steps if you work differently.'
+		},
+		{
+			href: `${base}/board`,
+			text: 'Project board',
+			help: 'All tasks for this project. Give a task a date and it shows up in your agenda.'
+		},
+		{
+			href: `${base}/inspo`,
+			text: 'Inspo & notes',
+			help: 'Moodboards, references, call notes and files. Everything you collect for this project.',
+			also: [`${base}/files`]
+		},
+		{
+			href: `${base}/docs`,
+			text: paid ? 'Docs & agreements' : 'Docs',
+			help: 'Your briefing, debriefing and the deal: contract, feedback rounds and who may use the work for how long.',
+			badge: contract?.status === 'sent' ? 1 : 0,
+			also: [`${base}/contract`]
+		},
+		...(paid
+			? [
+					{
+						href: `${base}/money`,
+						text: 'Money',
+						help: 'Quote, hours, what you really earn per hour, and what to put aside for btw and tax.'
+					},
+					{
+						href: `${base}/requests`,
+						text: 'Requests',
+						help: 'Extra wishes outside the deal. Give them a price, the client approves, and they go on the invoice.',
+						badge: waitingRequests ?? 0
+					}
+				]
+			: [])
+	]
+
 	return {
 		project,
-		projectTabs: [
-			{ href: base, text: 'Overview' },
-			{ href: `${base}/contract`, text: 'Contract' },
-			{ href: `${base}/requests`, text: 'Requests' },
-			{ href: `${base}/files`, text: 'Files' },
-			{ href: `${base}/updates`, text: 'Updates' },
-			{ href: `/moodboards?project=${project.id}`, text: 'Moodboards' },
-			{ href: `/notes?project=${project.id}`, text: 'Notes' },
-			{ href: `/finance?project=${project.id}`, text: 'Facturen' },
-			{ href: `/time?project=${project.id}`, text: 'Hours' },
-			{ href: `${base}/portal`, text: 'Client portal' }
-		]
+		projectWho: whoText(project),
+		projectDeadline: project.deadline ? deadlineShort(project.deadline) : null,
+		projectTabs: tabs
 	}
 }
