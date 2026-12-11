@@ -25,6 +25,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           agenda_item_id: string
           created_at?: string
@@ -110,6 +111,7 @@ export type Database = {
           user_id: string
           wrap_at: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           all_day?: boolean
@@ -240,6 +242,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           agenda_item_id: string
           created_at?: string
@@ -289,6 +292,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           auth_user_id: string
           created_at?: string
@@ -326,6 +330,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           btw_number?: string | null
@@ -377,6 +382,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -420,6 +426,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -489,6 +496,7 @@ export type Database = {
           url: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_name?: string | null
@@ -539,6 +547,7 @@ export type Database = {
           vat_amount: number
           vat_rate: number | null
         }
+        ComputedFields: never
         Insert: {
           amount_excl_vat: number
           category?: string | null
@@ -597,6 +606,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -633,6 +643,7 @@ export type Database = {
           user_id: string
           vat_rate: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -716,6 +727,7 @@ export type Database = {
           vat_total: number
           vat_treatment: Database["public"]["Enums"]["vat_treatment"]
         }
+        ComputedFields: never
         Insert: {
           client_details?: Json | null
           client_id: string
@@ -819,6 +831,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           agenda_item_id?: string | null
           client_account_id: string
@@ -894,6 +907,7 @@ export type Database = {
           y: number
           z_index: number
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           created_at?: string
@@ -951,6 +965,7 @@ export type Database = {
           user_id: string
           visible_to_client: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -996,6 +1011,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -1045,6 +1061,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           client_account_id?: string | null
@@ -1123,6 +1140,8 @@ export type Database = {
           day_ends_at: string
           deadline_headsup_days: number
           default_hourly_rate: number | null
+          default_vat_rate: number
+          default_workflow: Json | null
           iban: string | null
           id: string
           invoice_counter: number
@@ -1137,12 +1156,14 @@ export type Database = {
           postal_code: string | null
           reminder_days: number[]
           street: string | null
+          tax_reserve_percent: number | null
           timezone: string
           updated_at: string
           uses_kor: boolean
           week_target_hours: number
           workspace_matches_assistant: boolean
         }
+        ComputedFields: never
         Insert: {
           assistant_color?: Database["public"]["Enums"]["assistant_color"]
           assistant_name?: string | null
@@ -1163,6 +1184,8 @@ export type Database = {
           day_ends_at?: string
           deadline_headsup_days?: number
           default_hourly_rate?: number | null
+          default_vat_rate?: number
+          default_workflow?: Json | null
           iban?: string | null
           id: string
           invoice_counter?: number
@@ -1177,6 +1200,7 @@ export type Database = {
           postal_code?: string | null
           reminder_days?: number[]
           street?: string | null
+          tax_reserve_percent?: number | null
           timezone?: string
           updated_at?: string
           uses_kor?: boolean
@@ -1203,6 +1227,8 @@ export type Database = {
           day_ends_at?: string
           deadline_headsup_days?: number
           default_hourly_rate?: number | null
+          default_vat_rate?: number
+          default_workflow?: Json | null
           iban?: string | null
           id?: string
           invoice_counter?: number
@@ -1217,6 +1243,7 @@ export type Database = {
           postal_code?: string | null
           reminder_days?: number[]
           street?: string | null
+          tax_reserve_percent?: number | null
           timezone?: string
           updated_at?: string
           uses_kor?: boolean
@@ -1238,6 +1265,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_path: string
@@ -1279,6 +1307,58 @@ export type Database = {
           },
         ]
       }
+      project_steps: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          label: string
+          position: number
+          project_id: string
+          step_type: Database["public"]["Enums"]["step_type"]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          label: string
+          position?: number
+          project_id: string
+          step_type?: Database["public"]["Enums"]["step_type"]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          label?: string
+          position?: number
+          project_id?: string
+          step_type?: Database["public"]["Enums"]["step_type"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_steps_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "project_steps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_updates: {
         Row: {
           body: string | null
@@ -1290,6 +1370,7 @@ export type Database = {
           user_id: string
           visible_to_client: boolean
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -1331,27 +1412,44 @@ export type Database = {
         Row: {
           briefing: string | null
           client_id: string | null
+          collab_name: string | null
           color: string | null
           created_at: string
           deadline: string | null
+          debriefing: string | null
+          debriefing_approved_at: string | null
+          description: string | null
+          estimated_hours: number | null
+          feedback_rounds_included: number
+          feedback_rounds_used: number
           id: string
           price: number | null
           price_type: Database["public"]["Enums"]["price_type"]
+          project_type: Database["public"]["Enums"]["project_type"]
           start_date: string | null
           status: Database["public"]["Enums"]["project_status"]
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           briefing?: string | null
           client_id?: string | null
+          collab_name?: string | null
           color?: string | null
           created_at?: string
           deadline?: string | null
+          debriefing?: string | null
+          debriefing_approved_at?: string | null
+          description?: string | null
+          estimated_hours?: number | null
+          feedback_rounds_included?: number
+          feedback_rounds_used?: number
           id?: string
           price?: number | null
           price_type?: Database["public"]["Enums"]["price_type"]
+          project_type?: Database["public"]["Enums"]["project_type"]
           start_date?: string | null
           status?: Database["public"]["Enums"]["project_status"]
           title: string
@@ -1361,12 +1459,20 @@ export type Database = {
         Update: {
           briefing?: string | null
           client_id?: string | null
+          collab_name?: string | null
           color?: string | null
           created_at?: string
           deadline?: string | null
+          debriefing?: string | null
+          debriefing_approved_at?: string | null
+          description?: string | null
+          estimated_hours?: number | null
+          feedback_rounds_included?: number
+          feedback_rounds_used?: number
           id?: string
           price?: number | null
           price_type?: Database["public"]["Enums"]["price_type"]
+          project_type?: Database["public"]["Enums"]["project_type"]
           start_date?: string | null
           status?: Database["public"]["Enums"]["project_status"]
           title?: string
@@ -1383,6 +1489,58 @@ export type Database = {
           },
           {
             foreignKeyName: "projects_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotes: {
+        Row: {
+          accepted_at: string | null
+          amount_excl_vat: number | null
+          created_at: string
+          id: string
+          project_id: string
+          sent_at: string | null
+          status: Database["public"]["Enums"]["quote_status"]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          amount_excl_vat?: number | null
+          created_at?: string
+          id?: string
+          project_id: string
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["quote_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          amount_excl_vat?: number | null
+          created_at?: string
+          id?: string
+          project_id?: string
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["quote_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotes_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "quotes_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1412,6 +1570,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           contract_id?: string | null
@@ -1502,6 +1661,7 @@ export type Database = {
           value: number
           year: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1524,31 +1684,32 @@ export type Database = {
       }
       themes: {
         Row: {
-          colors: Json
+          colors: NonNullable<Json>
           created_at: string
-          fonts: Json
+          fonts: NonNullable<Json>
           id: string
-          layout: Json
+          layout: NonNullable<Json>
           template_name: string | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          colors?: Json
+          colors?: NonNullable<Json>
           created_at?: string
-          fonts?: Json
+          fonts?: NonNullable<Json>
           id?: string
-          layout?: Json
+          layout?: NonNullable<Json>
           template_name?: string | null
           updated_at?: string
           user_id?: string
         }
         Update: {
-          colors?: Json
+          colors?: NonNullable<Json>
           created_at?: string
-          fonts?: Json
+          fonts?: NonNullable<Json>
           id?: string
-          layout?: Json
+          layout?: NonNullable<Json>
           template_name?: string | null
           updated_at?: string
           user_id?: string
@@ -1580,6 +1741,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           agenda_item_id?: string | null
           category?: Database["public"]["Enums"]["time_category"]
@@ -1643,6 +1805,58 @@ export type Database = {
           },
         ]
       }
+      usage_rights: {
+        Row: {
+          channels: string | null
+          created_at: string
+          description: string
+          id: string
+          project_id: string
+          reminded_at: string | null
+          updated_at: string
+          user_id: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channels?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          project_id: string
+          reminded_at?: string | null
+          updated_at?: string
+          user_id?: string
+          valid_until?: string | null
+        }
+        Update: {
+          channels?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          project_id?: string
+          reminded_at?: string | null
+          updated_at?: string
+          user_id?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usage_rights_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "usage_rights_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       working_hours: {
         Row: {
           created_at: string
@@ -1654,6 +1868,7 @@ export type Database = {
           user_id: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ends_at: string
@@ -1714,6 +1929,7 @@ export type Database = {
           vat_total: number | null
           vat_treatment: Database["public"]["Enums"]["vat_treatment"] | null
         }
+        ComputedFields: never
         Insert: {
           client_details?: Json | null
           client_id?: string | null
@@ -1862,7 +2078,7 @@ export type Database = {
         }
       }
       client_has_project: { Args: { p_project_id: string }; Returns: boolean }
-      clock_heartbeat: { Args: never; Returns: undefined }
+      clock_heartbeat: { Args: Record<PropertyKey, never>; Returns: undefined }
       clock_in: {
         Args: {
           p_agenda_item_id?: string
@@ -1929,16 +2145,19 @@ export type Database = {
           starts_at: string
         }[]
       }
-      is_admin: { Args: never; Returns: boolean }
-      is_app_request: { Args: never; Returns: boolean }
-      is_freelancer: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_app_request: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_freelancer: { Args: Record<PropertyKey, never>; Returns: boolean }
       link_client_invites: {
         Args: { p_client_account_id: string; p_email: string }
         Returns: undefined
       }
-      my_client_account_id: { Args: never; Returns: string }
+      my_client_account_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       portal_projects: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           accepted_at: string
           briefing: string
@@ -2095,9 +2314,18 @@ export type Database = {
       invoice_status: "draft" | "sent" | "paid"
       meeting_request_status: "pending" | "accepted" | "declined" | "cancelled"
       moodboard_item_type: "image" | "color" | "text" | "link"
-      price_type: "fixed" | "hourly"
+      price_type: "fixed" | "hourly" | "undecided"
       project_status: "draft" | "active" | "done" | "archived"
+      project_type: "client" | "collab" | "personal"
+      quote_status: "draft" | "sent" | "accepted" | "declined"
       request_status: "requested" | "draft" | "sent" | "approved" | "declined"
+      step_type:
+        | "document"
+        | "client_approval"
+        | "appointment"
+        | "payment"
+        | "checkbox"
+        | "board_tasks"
       task_priority: "must" | "should" | "could" | "wont"
       tile_kind: "app" | "link"
       time_category: "client_work" | "admin" | "acquisition" | "training"
@@ -2255,9 +2483,19 @@ export const Constants = {
       invoice_status: ["draft", "sent", "paid"],
       meeting_request_status: ["pending", "accepted", "declined", "cancelled"],
       moodboard_item_type: ["image", "color", "text", "link"],
-      price_type: ["fixed", "hourly"],
+      price_type: ["fixed", "hourly", "undecided"],
       project_status: ["draft", "active", "done", "archived"],
+      project_type: ["client", "collab", "personal"],
+      quote_status: ["draft", "sent", "accepted", "declined"],
       request_status: ["requested", "draft", "sent", "approved", "declined"],
+      step_type: [
+        "document",
+        "client_approval",
+        "appointment",
+        "payment",
+        "checkbox",
+        "board_tasks",
+      ],
       task_priority: ["must", "should", "could", "wont"],
       tile_kind: ["app", "link"],
       time_category: ["client_work", "admin", "acquisition", "training"],
