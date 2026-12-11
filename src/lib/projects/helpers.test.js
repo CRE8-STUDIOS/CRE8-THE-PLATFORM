@@ -5,6 +5,7 @@ import {
 	daysUntil,
 	moneyLines,
 	nextStepMessage,
+	stepHref,
 	startWorkflow,
 	whoText,
 	withVat,
@@ -104,7 +105,7 @@ describe('nextStepMessage', () => {
 			base
 		})
 		expect(message.kicker).toBe("Let's start")
-		expect(message.action?.href).toBe('/projects/p1/docs')
+		expect(message.action?.href).toBe('/projects/p1/docs/briefing')
 	})
 
 	it('says when the client has to answer first', () => {
@@ -118,5 +119,17 @@ describe('nextStepMessage', () => {
 		})
 		expect(message.text).toBe("DRAM hasn't signed the contract yet. Sent 3 days ago.")
 		expect(message.action?.label).toBe('Send a reminder')
+	})
+})
+
+describe('stepHref', () => {
+	it('opens the briefing document straight away', () => {
+		expect(stepHref({ label: 'Briefing', step_type: 'document' }, '/projects/p1')).toBe(
+			'/projects/p1/docs/briefing'
+		)
+		expect(stepHref({ label: 'Quote', step_type: 'client_approval' }, '/projects/p1')).toBe(
+			'/projects/p1/docs'
+		)
+		expect(stepHref({ label: 'Shoot day', step_type: 'appointment' }, '/projects/p1')).toBe(null)
 	})
 })
