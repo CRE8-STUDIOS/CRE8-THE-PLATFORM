@@ -182,3 +182,89 @@ export const withVat = (amount, settings) => {
 	const vat = Math.round(amount * vatRate) / 100
 	return { excl: amount, vat, incl: Math.round((amount + vat) * 100) / 100, vatRate }
 }
+
+/**
+ * What the assistant says on the overview, and the one button under it.
+ * @param {{
+ *   step: Step | null,
+ *   nothingDone: boolean,
+ *   client: string | null,
+ *   tasks: { done: number, total: number, nextTitle: string | null },
+ *   waiting: { what: 'quote' | 'contract' | 'request', days: number } | null,
+ *   base: string
+ * }} context
+ * @returns {{ kicker: string, text: string, action: { label: string, href: string, strong: boolean } | null }}
+ */
+export const nextStepMessage = ({ step, nothingDone, client, tasks, waiting, base }) => {
+	const who = client ?? 'your client'
+	const ago = (/** @type {number} */ days) =>
+		days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`
+
+	if (waiting) {
+		const what = {
+			quote: 'accepted the quote',
+			contract: 'signed the contract',
+			request: 'answered your request'
+		}
+		return {
+			kicker: `Waiting on ${who}`,
+			text: `${who} hasn't ${what[waiting.what]} yet. Sent ${ago(waiting.days)}.`,
+			action: {
+				label: 'Send a reminder',
+				href:
+					waiting.what === 'contract'
+						? `${base}/contract`
+						: waiting.what === 'request'
+							? `${base}/requests`
+							: `${base}/money`,
+				strong: false
+			}
+		}
+	}
+	if (!step)
+		return {
+			kicker: 'All steps done',
+			text: 'Every step is done. Time to wrap up: compare your hours, ask for a review and add it to your portfolio.',
+			action: null
+		}
+
+	const kicker = nothingDone ? "Let's start" : 'Next step'
+	const tab = STEP_TAB[step.step_type]
+	const href = tab ? `${base}/${tab}` : base
+
+	if (step.step_type === 'document')
+		return {
+			kicker,
+			text: nothingDone
+				? `First things first: write down the ${step.label.toLowerCase()}. What does ${who} want?`
+				: `Time for the ${step.label.toLowerCase()}.`,
+			action: { label: `Write the ${step.label.toLowerCase()}`, href, strong: true }
+		}
+	if (step.step_type === 'client_approval')
+		return {
+			kicker,
+			text: `Next up: the ${step.label.toLowerCase()}. Send it to ${who} to approve.`,
+			action: { label: `Make the ${step.label.toLowerCase()}`, href, strong: true }
+		}
+	if (step.step_type === 'board_tasks')
+		return {
+			kicker,
+			text: tasks.total
+				? `${tasks.done} of ${tasks.total} tasks done.${tasks.nextTitle ? ` Next: ${tasks.nextTitle}.` : ''}`
+				: 'Time to plan the work. Add the tasks to your board.',
+			action: { label: 'Open the board', href, strong: true }
+		}
+	if (step.step_type === 'payment')
+		return {
+			kicker,
+			text: `Time for the ${step.label.toLowerCase()}. Get paid for your work.`,
+			action: { label: 'Go to money', href, strong: true }
+		}
+	if (step.step_type === 'appointment')
+		return {
+			kicker,
+			text: `Next: ${step.label}. Put it in your agenda so you don't forget.`,
+			action: { label: 'Plan it', href: '/agenda/add', strong: true }
+		}
+	return { kicker, text: `Next: ${step.label}. Tick it off when it's done.`, action: null }
+}

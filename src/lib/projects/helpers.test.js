@@ -4,6 +4,7 @@ import {
 	currentStep,
 	daysUntil,
 	moneyLines,
+	nextStepMessage,
 	startWorkflow,
 	whoText,
 	withVat,
@@ -87,5 +88,35 @@ describe('money', () => {
 
 	it('counts days until a deadline', () => {
 		expect(daysUntil('2027-02-15', '2027-02-10')).toBe(5)
+	})
+})
+
+describe('nextStepMessage', () => {
+	const base = '/projects/p1'
+
+	it('starts with the briefing on a new project', () => {
+		const message = nextStepMessage({
+			step: step({ label: 'Briefing', step_type: 'document' }),
+			nothingDone: true,
+			client: 'DRAM',
+			tasks: { done: 0, total: 0, nextTitle: null },
+			waiting: null,
+			base
+		})
+		expect(message.kicker).toBe("Let's start")
+		expect(message.action?.href).toBe('/projects/p1/docs')
+	})
+
+	it('says when the client has to answer first', () => {
+		const message = nextStepMessage({
+			step: step({ label: 'Contract', step_type: 'client_approval' }),
+			nothingDone: false,
+			client: 'DRAM',
+			tasks: { done: 0, total: 0, nextTitle: null },
+			waiting: { what: 'contract', days: 3 },
+			base
+		})
+		expect(message.text).toBe("DRAM hasn't signed the contract yet. Sent 3 days ago.")
+		expect(message.action?.label).toBe('Send a reminder')
 	})
 })
