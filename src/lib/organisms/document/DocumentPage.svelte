@@ -163,6 +163,7 @@
 		font-family: var(--font-family-display);
 		font-size: 0.9375rem;
 		font-weight: 700;
+		text-transform: none;
 	}
 
 	.document-page-body {

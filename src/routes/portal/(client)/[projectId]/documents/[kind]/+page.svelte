@@ -97,7 +97,6 @@
 										name="body"
 										rows="3"
 										maxlength="2000"
-										required
 										autofocus></textarea>
 									<div class="portal-doc-row">
 										<button class="portal-doc-button strong">Save comment</button>
