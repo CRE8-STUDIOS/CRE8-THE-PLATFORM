@@ -38,6 +38,7 @@
 		"@tiptap/extension-image": "^3.35.2",
 		"@tiptap/pm": "^3.35.2",
 		"@tiptap/starter-kit": "^3.35.2",
+		"pdfmake": "^0.2.23",
 		"sharp": "^0.34.5"
 	}
 }
