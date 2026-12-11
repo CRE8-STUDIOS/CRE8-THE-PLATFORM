@@ -7,7 +7,7 @@ import { projectDocuments } from '#lib/server/documents.js'
 import {
 	STEP_TYPES,
 	STEP_TYPE_LABELS,
-	STEP_TAB,
+	stepHref,
 	currentStep,
 	daysUntil,
 	nextStepMessage,
@@ -130,7 +130,7 @@ export const load = async ({ locals, params, parent, url }) => {
 		steps: list.map((step, index) => ({
 			...step,
 			typeLabel: STEP_TYPE_LABELS[step.step_type],
-			href: STEP_TAB[step.step_type] ? `${base}/${STEP_TAB[step.step_type]}` : null,
+			href: stepHref(step, base),
 			current: step.id === current?.id,
 			part: progress.parts[index],
 			status: step.completed_at
