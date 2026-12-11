@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit'
-import { text, file, storagePath, signedUrls, failMessage, failWith } from '#lib/server/form.js'
+import { id, text, file, storagePath, signedUrls, failMessage, failWith } from '#lib/server/form.js'
 import {
 	BUILT_IN_TEMPLATES,
 	DOCUMENT_KINDS,
@@ -78,8 +78,44 @@ export const load = async ({ locals, params }) => {
 			? ((await signedUrls(supabase, DOCUMENTS_BUCKET, [doc.file_path]))[doc.file_path] ?? null)
 			: null
 
+	// For the debriefing: what the client said about the briefing it comes from
+	const source =
+		kind === 'debriefing' && doc?.based_on_id
+			? (
+					await supabase
+						.from('project_documents')
+						.select('id, sections')
+						.eq('id', doc.based_on_id)
+						.maybeSingle()
+				).data
+			: kind === 'debriefing'
+				? briefing
+				: null
+	const sourceSections = /** @type {Section[]} */ (source?.sections ?? [])
+	const { data: comments } = source
+		? await supabase
+				.from('document_comments')
+				.select('id, section_id, body, author, created_at, used_at')
+				.eq('document_id', source.id)
+				.eq('author', 'client')
+				.order('created_at')
+		: { data: [] }
+
 	return {
 		focus: true,
+		feedback: (comments ?? []).map((comment) => ({
+			id: comment.id,
+			section: comment.section_id,
+			sectionTitle:
+				sourceSections.find((section) => section.id === comment.section_id)?.title ??
+				'The briefing',
+			body: comment.body,
+			when: shortDate(comment.created_at.slice(0, 10)),
+			used: Boolean(comment.used_at)
+		})),
+		briefingContent: Object.fromEntries(
+			sourceSections.map((section) => [section.id, section.content])
+		),
 		kind,
 		project: {
 			id: project.id,
@@ -260,6 +296,42 @@ export const actions = {
 			freelancer: profile?.business_name || profile?.name || ''
 		})
 		return { success: 'Sent.', sent: true }
+	},
+
+	/** Marks a comment of the client as used in the debriefing */
+	useComment: async ({ request, locals }) => {
+		const { error: useError } = await locals.supabase
+			.from('document_comments')
+			.update({ used_at: new Date().toISOString() })
+			.eq('id', id(await request.formData()))
+		if (useError) return failWith(useError)
+		return { success: 'Saved.' }
+	},
+
+	/** Turns a wish from the feedback into a draft request with a price to fill in */
+	makeRequest: async ({ request, locals, params }) => {
+		const { supabase } = locals
+		const { data: comment } = await supabase
+			.from('document_comments')
+			.select('body')
+			.eq('id', id(await request.formData()))
+			.maybeSingle()
+		if (!comment) return failMessage('Comment not found.')
+
+		const { data: contract } = await supabase
+			.from('contracts')
+			.select('id')
+			.eq('project_id', params.id)
+			.maybeSingle()
+		const firstLine = comment.body.split(/[.\n]/)[0].trim()
+		const { error: requestError } = await supabase.from('requests').insert({
+			project_id: params.id,
+			contract_id: contract?.id ?? null,
+			title: (firstLine || comment.body).slice(0, 80),
+			description: comment.body
+		})
+		if (requestError) return failWith(requestError)
+		return { success: 'Request made.', requestMade: true }
 	},
 
 	/** After sending, changes go into a new version; the sent one stays as it was */
