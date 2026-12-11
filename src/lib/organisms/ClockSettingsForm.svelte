@@ -8,7 +8,7 @@
 	const { settings } = $props()
 
 	const modes = [
-		{ value: 'ask', label: 'Ask "Clock in for this project?"' },
+		{ value: 'ask', label: 'Show the Clock in button' },
 		{ value: 'auto', label: 'Clock in automatically' },
 		{ value: 'off', label: 'Do nothing (manual only)' }
 	]

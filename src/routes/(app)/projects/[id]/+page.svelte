@@ -14,16 +14,18 @@
 
 <svelte:head><title>{data.project.title} · CRE8</title></svelte:head>
 
-<WorkflowProgress
-	percent={data.progress.percent}
-	parts={data.progress.parts}
-	done={data.progress.done}
-	total={data.progress.total}
-	tasks={data.tasks}
-	daysLeft={data.daysLeft}
-/>
+<div class="overview-start">
+	<WorkflowProgress
+		percent={data.progress.percent}
+		parts={data.progress.parts}
+		done={data.progress.done}
+		total={data.progress.total}
+		tasks={data.tasks}
+		daysLeft={data.daysLeft}
+	/>
 
-<NextStep kicker={data.message.kicker} text={data.message.text} action={data.message.action} />
+	<NextStep kicker={data.message.kicker} text={data.message.text} action={data.message.action} />
+</div>
 
 {#if data.editing}
 	<WorkflowEditor
@@ -77,6 +79,13 @@
 {/if}
 
 <style>
+	/* The progress line belongs to the next step, so they sit closer together */
+	.overview-start {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-m);
+	}
+
 	.overview-description {
 		max-inline-size: 40rem;
 		color: var(--color-text-calm);
