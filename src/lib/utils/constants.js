@@ -57,3 +57,18 @@ export const EU_COUNTRIES = [
 
 export const toOptions = (/** @type {readonly (string | number)[]} */ values) =>
 	values.map((value) => ({ value: String(value), label: String(value).replaceAll('_', ' ') }))
+
+/** Preset project colours. A freelancer can also pick their own. */
+export const PROJECT_COLORS = [
+	{ name: 'Ink', hex: '#141414' },
+	{ name: 'Tomato', hex: '#e2553d' },
+	{ name: 'Sun', hex: '#e8a70a' },
+	{ name: 'Grass', hex: '#3e9b5f' },
+	{ name: 'Sky', hex: '#3b7dd8' },
+	{ name: 'Lilac', hex: '#9b7bd4' },
+	{ name: 'Pink', hex: '#e58bb0' },
+	{ name: 'Stone', hex: '#8c8577' }
+]
+export const PROJECT_TYPES = ['client', 'collab', 'personal']
+export const PRICE_TYPES = ['fixed', 'hourly', 'undecided']
+export const PROJECT_DESCRIPTION_MAX = 240
