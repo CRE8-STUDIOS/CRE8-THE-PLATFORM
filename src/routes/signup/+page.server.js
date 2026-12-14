@@ -1,4 +1,4 @@
-import { text, failMessage } from '#lib/server/form.js'
+import { text, failMessage, alreadyRegistered, ALREADY_REGISTERED } from '#lib/server/form.js'
 
 /** @type {import('./$types').Actions} */
 export const actions = {
@@ -11,7 +11,7 @@ export const actions = {
 		if (password.length < 8)
 			return failMessage('Use at least 8 characters for your password.', { email })
 
-		const { error } = await locals.supabase.auth.signUp({
+		const { data, error } = await locals.supabase.auth.signUp({
 			email,
 			password,
 			options: {
@@ -20,6 +20,7 @@ export const actions = {
 			}
 		})
 		if (error) return failMessage(error.message, { email })
+		if (alreadyRegistered(data)) return failMessage(ALREADY_REGISTERED, { email })
 
 		return { success: `Almost there! Check ${email} and click the link to confirm your account.` }
 	}

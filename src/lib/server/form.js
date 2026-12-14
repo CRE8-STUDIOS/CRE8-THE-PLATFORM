@@ -36,6 +36,14 @@ export const failWith = (/** @type {{ message: string } | null} */ error, extra 
 export const failMessage = (/** @type {string} */ message, extra = {}) =>
 	fail(400, { message, ...extra })
 
+/** Supabase answers a signup for an email that already has an account with a user without identities, and sends no email. */
+export const alreadyRegistered = (
+	/** @type {{ user: { identities?: unknown[] } | null } | null} */ data
+) => Array.isArray(data?.user?.identities) && data.user.identities.length === 0
+
+export const ALREADY_REGISTERED =
+	'There is already an account with this email. Log in, or reset your password if you forgot it.'
+
 export const safeRedirect = (/** @type {string | null} */ to, fallback = '/') =>
 	to && to.startsWith('/') && !to.startsWith('//') ? to : fallback
 

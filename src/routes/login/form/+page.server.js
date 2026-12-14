@@ -33,7 +33,14 @@ export const actions = {
 		if (error) return failMessage(error.message, { email })
 
 		const role = await roleOf(locals.supabase, data.user.id)
-		if (role && as && role !== as) {
+		if (!role) {
+			await locals.supabase.auth.signOut()
+			return failMessage(
+				'Your password is right, but this account has no freelancer or client profile yet, so it cannot open the platform. Contact us to get it set up.',
+				{ email }
+			)
+		}
+		if (as && role !== as) {
 			await locals.supabase.auth.signOut()
 			return fail(400, {
 				email,

@@ -1,4 +1,4 @@
-import { text, failMessage } from '#lib/server/form.js'
+import { text, failMessage, alreadyRegistered, ALREADY_REGISTERED } from '#lib/server/form.js'
 
 const usernameFrom = (/** @type {string} */ email) => {
 	const base = (email.split('@')[0] ?? '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 20)
@@ -18,7 +18,7 @@ export const actions = {
 		if (password.length < 8)
 			return failMessage('Use at least 8 characters for your password.', keep)
 
-		const { error } = await locals.supabase.auth.signUp({
+		const { data, error } = await locals.supabase.auth.signUp({
 			email,
 			password,
 			options: {
@@ -30,6 +30,7 @@ export const actions = {
 			const taken = error.message.toLowerCase().includes('database error')
 			return failMessage(taken ? 'That email is already in use.' : error.message, keep)
 		}
+		if (alreadyRegistered(data)) return failMessage(ALREADY_REGISTERED, keep)
 
 		return {
 			success: `Check ${email} and click the link to confirm. After that you'll see your projects.`
