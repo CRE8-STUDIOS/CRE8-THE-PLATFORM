@@ -1,8 +1,11 @@
 import { text, failMessage } from '#lib/server/form.js'
+import { alreadyRegistered, failExists, resendConfirmation } from '#lib/server/signup.js'
+
+const redirectFor = (/** @type {URL} */ url) => `${url.origin}/auth/callback?next=/welcome`
 
 /** @type {import('./$types').Actions} */
 export const actions = {
-	default: async ({ request, locals, url }) => {
+	create: async ({ request, locals, url }) => {
 		const formData = await request.formData()
 		const email = text(formData, 'email')
 		const password = text(formData, 'password')
@@ -11,16 +14,23 @@ export const actions = {
 		if (password.length < 8)
 			return failMessage('Use at least 8 characters for your password.', { email })
 
-		const { error } = await locals.supabase.auth.signUp({
+		const { data, error } = await locals.supabase.auth.signUp({
 			email,
 			password,
 			options: {
 				data: { account_type: 'freelancer' },
-				emailRedirectTo: `${url.origin}/auth/callback?next=/welcome`
+				emailRedirectTo: redirectFor(url)
 			}
 		})
 		if (error) return failMessage(error.message, { email })
+		if (alreadyRegistered(data.user)) return failExists(email)
 
-		return { success: `Almost there! Check ${email} and click the link to confirm your account.` }
-	}
+		return {
+			email,
+			success: `Almost there! Check ${email} and click the link to confirm your account.`
+		}
+	},
+
+	resend: async ({ request, locals, url }) =>
+		resendConfirmation(locals.supabase, await request.formData(), redirectFor(url))
 }
