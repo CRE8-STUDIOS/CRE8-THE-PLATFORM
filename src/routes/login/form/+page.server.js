@@ -4,6 +4,14 @@ import { roleOf } from '#lib/server/role.js'
 
 const ROLES = ['freelancer', 'client']
 
+/** @type {Record<string, string>} */
+const LOGIN_ERRORS = {
+	invalid_credentials: 'This email and password do not match. Try again or reset your password.',
+	email_not_confirmed:
+		'Confirm your email first. No email? Create the account again with the same email and we send a new link.',
+	over_request_rate_limit: 'Too many tries. Wait a minute and try again.'
+}
+
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ url }) => {
 	const as = url.searchParams.get('as')
@@ -30,7 +38,7 @@ export const actions = {
 		if (!email || !password) return failMessage('Fill in your email and password.', { email })
 
 		const { data, error } = await locals.supabase.auth.signInWithPassword({ email, password })
-		if (error) return failMessage(error.message, { email })
+		if (error) return failMessage(LOGIN_ERRORS[error.code ?? ''] ?? error.message, { email })
 
 		const role = await roleOf(locals.supabase, data.user.id)
 		if (role && as && role !== as) {
