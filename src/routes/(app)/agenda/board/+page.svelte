@@ -44,7 +44,7 @@
 
 <div class="board">
 	{#each data.columns as column (column.heading)}
-		<BoardColumn heading={column.heading} cards={column.cards} />
+		<BoardColumn {...column} moveAction="/projects/{data.project?.id}/board?/move" />
 	{/each}
 </div>
 <p class="board-note">Cards in review are visible to your client in the portal.</p>

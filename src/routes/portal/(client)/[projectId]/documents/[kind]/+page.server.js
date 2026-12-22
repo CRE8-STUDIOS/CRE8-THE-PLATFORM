@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit'
 import { text, failMessage, failWith } from '#lib/server/form.js'
+import { mailFreelancer } from '#lib/server/email.js'
 import { DOCUMENT_KINDS } from '#lib/documents/content.js'
 import { withImageLinks } from '#lib/server/documents.js'
 import { shortDate } from '#lib/projects/helpers.js'
@@ -89,15 +90,19 @@ export const actions = {
 		return { success: 'Comment removed.' }
 	},
 
-	sendFeedback: async ({ request, locals }) => {
+	sendFeedback: async ({ request, locals, params, url }) => {
 		const { error: sendError } = await locals.supabase.rpc('client_send_feedback', {
 			p_document_id: text(await request.formData(), 'document_id') ?? ''
 		})
 		if (sendError) return failWith(sendError)
+		await mailFreelancer({ locals, url }, params.projectId, 'feedback', {
+			what: params.kind,
+			path: `/projects/${params.projectId}/docs/${params.kind}`
+		})
 		return { success: 'Feedback sent. Thank you!' }
 	},
 
-	respond: async ({ request, locals }) => {
+	respond: async ({ request, locals, params, url }) => {
 		const formData = await request.formData()
 		const approve = text(formData, 'answer') === 'approve'
 		const note = text(formData, 'note')
@@ -108,6 +113,11 @@ export const actions = {
 			p_note: note ?? undefined
 		})
 		if (respondError) return failWith(respondError)
+		await mailFreelancer({ locals, url }, params.projectId, approve ? 'approved' : 'changes', {
+			what: params.kind,
+			note,
+			path: `/projects/${params.projectId}/docs/${params.kind}`
+		})
 		return { success: approve ? 'Approved. Thank you!' : 'Sent. You will get a new version.' }
 	}
 }

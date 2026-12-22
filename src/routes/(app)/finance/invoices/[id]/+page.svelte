@@ -1,4 +1,5 @@
 <script>
+	import OutlineButton from '#lib/atoms/OutlineButton.svelte'
 	import PageHeader from '#lib/molecules/PageHeader.svelte'
 	import FormNotice from '#lib/molecules/FormNotice.svelte'
 	import InvoiceSettings from '#lib/organisms/InvoiceSettings.svelte'
@@ -17,7 +18,13 @@
 <svelte:head><title>{title} · CRE8</title></svelte:head>
 
 <div class="finance">
-	<PageHeader {title} back={{ href: '/finance', text: 'Facturen' }} />
+	<PageHeader {title} back={{ href: '/finance', text: 'Facturen' }}>
+		{#snippet actions()}
+			<OutlineButton href="/finance/invoices/{invoice.id}/pdf" download>
+				{isDraft ? 'See it as PDF' : 'Download PDF'}
+			</OutlineButton>
+		{/snippet}
+	</PageHeader>
 	<FormNotice {form} />
 	{#if isDraft}
 		<InvoiceSettings {invoice} {clients} />

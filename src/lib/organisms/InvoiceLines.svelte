@@ -11,10 +11,11 @@
 	 *   lines: { id: string, description: string, quantity: number, unit_price: number, vat_rate: number, amount: number }[],
 	 *   invoice: { subtotal: number | null, vat_total: number | null, total: number | null, vat_treatment: string | null },
 	 *   editable: boolean,
+	 *   parentId?: string, vatRate?: number,
 	 *   openRequests?: { id: string, title: string, price: number | null }[]
 	 * }}
 	 */
-	const { lines, invoice, editable, openRequests = [] } = $props()
+	const { lines, invoice, editable, openRequests = [], parentId, vatRate = VAT_RATES[0] } = $props()
 
 	const vatRates = VAT_RATES.map((rate) => ({ value: String(rate), label: `${rate}%` }))
 </script>
@@ -75,6 +76,7 @@
 
 	{#if editable}
 		<form class="invoice-lines-add" method="POST" action="?/addLine">
+			{#if parentId}<input type="hidden" name="id" value={parentId} />{/if}
 			<div class="invoice-lines-wide">
 				<CalmField label="Description" name="description" required />
 			</div>
@@ -84,7 +86,7 @@
 				label="Btw rate"
 				name="vat_rate"
 				options={vatRates}
-				value={vatRates[0].value}
+				value={String(vatRate)}
 			/>
 			<div class="invoice-lines-wide"><OutlineButton>+ Line</OutlineButton></div>
 		</form>

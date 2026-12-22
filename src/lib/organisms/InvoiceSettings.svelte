@@ -6,7 +6,7 @@
 	import CalmTextareaField from '#lib/molecules/CalmTextareaField.svelte'
 	import { VAT_TREATMENTS, toOptions } from '#lib/utils/constants.js'
 
-	/** @type {{ invoice: { client_id: string | null, issue_date: string | null, due_date: string | null, vat_treatment: string | null, notes: string | null }, clients: { value: string, label: string }[] }} */
+	/** @type {{ invoice: { client_id: string | null, issue_date: string | null, due_date: string | null, delivered_on: string | null, vat_treatment: string | null, notes: string | null }, clients: { value: string, label: string }[] }} */
 	const { invoice, clients } = $props()
 </script>
 
@@ -33,6 +33,14 @@
 			name="due_date"
 			value={invoice.due_date ?? ''}
 			hint="Empty is the issue date plus your payment term"
+			optional
+		/>
+		<CalmField
+			label="Delivered on"
+			type="date"
+			name="delivered_on"
+			value={invoice.delivered_on ?? ''}
+			hint="When the work was done. Empty is the issue date"
 			optional
 		/>
 		<div class="invoice-settings-wide">

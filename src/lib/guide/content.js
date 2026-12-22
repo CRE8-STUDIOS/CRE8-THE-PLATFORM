@@ -521,7 +521,7 @@ export const moneyLessons = [
 			{
 				bot: [
 					'If you meet the {hours_criterion} hours: the zelfstandigenaftrek, {zelfstandigenaftrek} euro.',
-					'In your first years you may also get the startersaftrek, {startersaftrek} euro. The government plans to end it, so check every year.'
+					'In your first years you may also get the startersaftrek, {startersaftrek} euro. It ends in 2028.'
 				],
 				options: [{ label: 'And the rest?', next: 3 }]
 			},

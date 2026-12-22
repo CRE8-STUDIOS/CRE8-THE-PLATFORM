@@ -1,9 +1,12 @@
 import { text, failMessage, failWith } from '#lib/server/form.js'
+import { deleteAccount } from '#lib/server/account.js'
 
 const USERNAME = /^[A-Za-z0-9_.-]{3,30}$/
 
 /** @type {import('./$types').Actions} */
 export const actions = {
+	deleteAccount: async ({ request, locals }) => deleteAccount(locals, await request.formData()),
+
 	save: async ({ request, locals }) => {
 		const formData = await request.formData()
 		const username = text(formData, 'username')

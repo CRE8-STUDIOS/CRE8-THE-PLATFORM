@@ -1,4 +1,5 @@
 import { id, text, number, failMessage, failWith } from '#lib/server/form.js'
+import { mailClient } from '#lib/server/email.js'
 
 const requestFromForm = (/** @type {FormData} */ formData) => ({
 	title: text(formData, 'title') ?? '',
@@ -50,13 +51,13 @@ export const actions = {
 		return { success: 'Saved.' }
 	},
 
-	send: async ({ request, locals }) => {
+	send: async ({ request, locals, params, url }) => {
 		const { supabase } = locals
 		const requestId = id(await request.formData())
 
 		const { data: current } = await supabase
 			.from('requests')
-			.select('price')
+			.select('title, price')
 			.eq('id', requestId)
 			.single()
 		if (current?.price == null) return failMessage('Add a price before sending the request.')
@@ -66,7 +67,11 @@ export const actions = {
 			.update({ status: 'sent', sent_at: new Date().toISOString() })
 			.eq('id', requestId)
 		if (error) return failWith(error)
-		return { success: 'Sent. Your client can approve and sign it in the portal.' }
+		const mailed = await mailClient(
+			{ locals, url },
+			{ kind: 'request', projectId: params.id, values: { title: current.title } }
+		)
+		return { success: `Sent. Your client can approve and sign it in the portal. ${mailed}` }
 	},
 
 	delete: async ({ request, locals }) => {

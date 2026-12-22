@@ -63,7 +63,7 @@
 			name="email"
 			type="email"
 			autocomplete="email"
-			value={form?.email ?? ''}
+			defaultValue={form?.email ?? ''}
 			aria-describedby={describedby}
 			aria-invalid={invalid}
 			required

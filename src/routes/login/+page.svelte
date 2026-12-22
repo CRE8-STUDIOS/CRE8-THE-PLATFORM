@@ -3,7 +3,7 @@
 	import PencilUnderline from '#lib/atoms/PencilUnderline.svelte'
 
 	const { data } = $props()
-	const { redirectTo, error } = $derived(data)
+	const { redirectTo, error, deleted } = $derived(data)
 
 	const formLink = (/** @type {'freelancer' | 'client'} */ as) => {
 		const params = new URLSearchParams({ as })
@@ -13,6 +13,7 @@
 </script>
 
 <AuthCard title="Login as" intro="choose the one that applies to you">
+	{#if deleted}<p class="auth-message" role="status">Your account is deleted.</p>{/if}
 	{#if error}<p class="auth-message" role="alert">{error}</p>{/if}
 	<a
 		class="button button-light login-choice login-choice-first has-pencil"

@@ -45,6 +45,8 @@ export const STEP_TAB = {
 export const stepHref = (step, base) => {
 	const name = step.label.trim().toLowerCase()
 	if (name === 'briefing' || name === 'debriefing') return `${base}/docs/${name}`
+	if (name === 'quote' || name === 'offerte') return `${base}/quote`
+	if (name === 'contract') return `${base}/contract`
 	const tab = STEP_TAB[step.step_type]
 	return tab ? `${base}/${tab}` : null
 }
@@ -229,7 +231,7 @@ export const nextStepMessage = ({ step, nothingDone, client, tasks, waiting, bas
 						? `${base}/contract`
 						: waiting.what === 'request'
 							? `${base}/requests`
-							: `${base}/money`,
+							: `${base}/quote`,
 				strong: false
 			}
 		}

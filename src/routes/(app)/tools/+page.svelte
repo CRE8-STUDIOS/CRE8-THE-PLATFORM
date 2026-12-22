@@ -1,50 +1,35 @@
-<!-- Placeholder page: the [placeholder] tools and the recent list are connected later. -->
 <script>
 	import PageHeader from '#lib/molecules/PageHeader.svelte'
 	import Card from '#lib/molecules/Card.svelte'
+	import DateTime from '#lib/atoms/DateTime.svelte'
 
-	/** @type {{ name: string, description: string, href?: string, tag?: string }[]} */
-	const tools = [
-		{
-			name: 'Moodboards',
-			description: 'Collect images, colours and references per project.',
-			href: '/moodboards'
-		},
-		{ name: 'Notes', description: 'Private notes, loose or linked to a project.', href: '/notes' },
-		{ name: '[Tool name]', description: '[Short description of what this tool does]' },
-		{ name: '[Tool name]', description: '[Short description of what this tool does]', tag: 'V2' }
-	]
-	const recent = [
-		{ title: '[Document title]', project: '[Project name]', edited: '[Edited date]' },
-		{ title: '[Document title]', project: '[Project name]', edited: '[Edited date]' }
-	]
+	const { data } = $props()
 </script>
 
-<PageHeader title="Tools" intro="[One line about what you find in your tools]" />
+<svelte:head><title>Tools · CRE8</title></svelte:head>
+
+<PageHeader title="Tools" intro="Moodboards and notes, loose or for a project" />
 
 <ul class="card-grid tool-grid">
-	{#each tools as { name, description, href, tag }, index (index)}
+	{#each data.tools as { name, line, count, href } (name)}
 		<li class="tool-card card rough-edge">
-			<p class="card-title">
-				{#if href}<a class="tool-link" {href}>{name}</a>{:else}{name}{/if}{#if tag}<span
-						class="version-tag tool-tag"
-					>
-						{tag}
-					</span>{/if}
-			</p>
-			<p class="text-muted">{description}</p>
+			<p class="card-title"><a class="tool-link" {href}>{name}</a></p>
+			<p>{line}</p>
+			<p class="text-muted">{count}</p>
 		</li>
 	{/each}
 </ul>
 
 <Card title="Recent">
 	<ul class="card-list">
-		{#each recent as { title, project, edited }, index (index)}
+		{#each data.recent as { id, title, kind, project, edited, href } (id)}
 			<li>
-				<span class="recent-title">{title}</span>
-				<span class="text-muted">{project}</span>
-				<span class="list-end text-small text-muted">{edited}</span>
+				<a class="recent-title" {href}>{title}</a>
+				<span class="text-muted">{[kind, project].filter(Boolean).join(', ')}</span>
+				<span class="list-end text-small text-muted"><DateTime value={edited} /></span>
 			</li>
+		{:else}
+			<li>Nothing yet. Your moodboards and notes show up here.</li>
 		{/each}
 	</ul>
 </Card>
@@ -77,10 +62,6 @@
 	.tool-card:focus-within {
 		outline: var(--focus-outline);
 		outline-offset: var(--focus-offset);
-	}
-
-	.tool-tag {
-		margin-inline-start: var(--space-xs);
 	}
 
 	.recent-title {

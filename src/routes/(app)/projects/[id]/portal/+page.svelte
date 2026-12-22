@@ -3,13 +3,14 @@
 	import PortalAccess from '#lib/organisms/PortalAccess.svelte'
 
 	const { data, form } = $props()
-	const { access, signupLink, project, timezone } = $derived(data)
+	const { access, signupLink, mails, project, timezone } = $derived(data)
 </script>
 
 <FormNotice {form} />
 <PortalAccess
 	{access}
 	{signupLink}
+	{mails}
 	clientEmail={project.clients?.email ?? ''}
 	timeZone={timezone}
 />

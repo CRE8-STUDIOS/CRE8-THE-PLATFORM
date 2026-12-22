@@ -10,6 +10,7 @@
 		{ href: '/settings/hours', text: 'Working hours' },
 		{ href: '/settings/theme', text: 'Theme' },
 		{ href: '/settings/templates', text: 'Contract templates' },
+		{ href: '/settings/account', text: 'Account' },
 		...(data.profile?.is_admin ? [{ href: '/settings/tax', text: 'Tax rules (admin)' }] : [])
 	])
 </script>

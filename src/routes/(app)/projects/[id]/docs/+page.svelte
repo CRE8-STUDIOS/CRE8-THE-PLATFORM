@@ -63,13 +63,26 @@
 			</a>
 		</div>
 	{/if}
-	{#each data.quotes as quote (quote.id)}
+	{#if paid && !data.quotes.length}
+		<div class="docs-row">
+			<div>
+				<p class="docs-name">Quote</p>
+				<p class="docs-quiet">Not made yet</p>
+			</div>
+			<a class="docs-button" href="{base}/quote">Make quote</a>
+		</div>
+	{/if}
+	{#each data.quotes as quote, index (quote.id)}
 		<div class="docs-row">
 			<div>
 				<p class="docs-name">Quote</p>
 				<p class="docs-quiet">{quote.line}</p>
 			</div>
-			<a class="docs-button" href="{base}/money#money-quote">Open quote</a>
+			{#if index === data.quotes.length - 1}
+				<a class="docs-button" href="{base}/quote">Open quote</a>
+			{:else}
+				<a class="docs-button" href="{base}/quote/pdf?id={quote.id}" download>Older version</a>
+			{/if}
 		</div>
 	{/each}
 	{#each data.invoices as invoice (invoice.id)}

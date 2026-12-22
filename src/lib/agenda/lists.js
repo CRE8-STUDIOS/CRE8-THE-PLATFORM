@@ -118,3 +118,11 @@ export const cardStatus = (
 		return card.client_review_status === 'approved' ? 'Approved' : 'Done'
 	return card.due_date ? `Due ${format(card.due_date, { day: 'numeric', month: 'short' })}` : ''
 }
+
+/** The columns of the project board, in order */
+export const BOARD_COLUMNS = /** @type {const} */ ([
+	{ status: 'todo', heading: 'Todo' },
+	{ status: 'in_progress', heading: 'In progress' },
+	{ status: 'in_review', heading: 'In review' },
+	{ status: 'done', heading: 'Done' }
+])

@@ -1,26 +1,9 @@
-import PdfPrinter from 'pdfmake/src/printer.js'
+import { INK, QUIET, renderPdf } from '#lib/server/pdf.js'
 import { IMAGE_PREFIX } from '#lib/documents/content.js'
 import { DOCUMENTS_BUCKET } from '#lib/server/documents.js'
 
 /** @typedef {import('#lib/documents/content.js').Node} Node */
 /** @typedef {import('#lib/documents/content.js').Section} Section */
-
-/**
- * The PDF uses the standard PDF fonts, so no font files have to be shipped
- * and the file stays small. Helvetica reads well on screen and on paper.
- */
-const Printer = /** @type {any} */ (PdfPrinter)
-const printer = new Printer({
-	Helvetica: {
-		normal: 'Helvetica',
-		bold: 'Helvetica-Bold',
-		italics: 'Helvetica-Oblique',
-		bolditalics: 'Helvetica-BoldOblique'
-	}
-})
-
-const INK = '#141414'
-const QUIET = '#5e584e'
 
 /** Base64 without Node types, in pieces so big pictures do not overflow the stack */
 const toBase64 = (/** @type {Uint8Array} */ bytes) => {
@@ -166,23 +149,7 @@ export const documentPdf = async (doc) => {
 		]
 	}
 
-	const pdf = printer.createPdfKitDocument(/** @type {any} */ (definition))
-	/** @type {Uint8Array[]} */
-	const chunks = []
-	return new Promise((resolve, reject) => {
-		pdf.on('data', (/** @type {Uint8Array} */ chunk) => chunks.push(chunk))
-		pdf.on('end', () => {
-			const all = new Uint8Array(chunks.reduce((size, chunk) => size + chunk.length, 0))
-			let at = 0
-			for (const chunk of chunks) {
-				all.set(chunk, at)
-				at += chunk.length
-			}
-			resolve(all)
-		})
-		pdf.on('error', reject)
-		pdf.end()
-	})
+	return renderPdf(definition)
 }
 
 /** A file name like DRAM-website-briefing-v1.pdf */
