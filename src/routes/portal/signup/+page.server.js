@@ -2,7 +2,6 @@ import { text, failMessage } from '#lib/server/form.js'
 import { alreadyRegistered, failExists, resendConfirmation } from '#lib/server/signup.js'
 
 const redirectFor = (/** @type {URL} */ url) => `${url.origin}/auth/callback?next=/portal`
-import { text, failMessage, alreadyRegistered, ALREADY_REGISTERED } from '#lib/server/form.js'
 
 const usernameFrom = (/** @type {string} */ email) => {
 	const base = (email.split('@')[0] ?? '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 20)
@@ -35,7 +34,6 @@ export const actions = {
 			return failMessage(taken ? 'That email is already in use.' : error.message, keep)
 		}
 		if (alreadyRegistered(data.user)) return failExists(email)
-		if (alreadyRegistered(data)) return failMessage(ALREADY_REGISTERED, keep)
 
 		return {
 			email,

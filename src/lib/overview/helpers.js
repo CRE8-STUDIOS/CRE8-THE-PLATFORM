@@ -166,3 +166,7 @@ export const clockSentence = (
 	].filter(Boolean)
 	return `Clocked in for ${parts.join(' ')}${project ? ` on ${project}` : ''}`
 }
+
+/** "2 meeting requests to answer", or null when none are waiting */
+export const meetingRequestsText = (/** @type {number} */ count) =>
+	count ? `${count} meeting ${count === 1 ? 'request' : 'requests'} to answer` : null

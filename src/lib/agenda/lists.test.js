@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { cardStatus, deadlineText, minutesText, sortTasks, taskColumns, whenText } from './lists.js'
+import {
+	cardStatus,
+	deadlineText,
+	meetingRequestRow,
+	minutesText,
+	sortTasks,
+	taskColumns,
+	whenText
+} from './lists.js'
 
 /** @param {Partial<import('./lists.js').Task>} extra */
 const task = (extra) => ({
@@ -64,5 +72,35 @@ describe('texts', () => {
 		expect(
 			cardStatus({ board_status: 'todo', client_review_status: null, due_date: '2026-12-04' }, null)
 		).toBe('Due 4 Dec')
+	})
+})
+
+describe('meetingRequestRow', () => {
+	const request = {
+		id: 'r1',
+		starts_at: '2026-11-28T13:00:00Z',
+		ends_at: '2026-11-28T14:00:00Z',
+		message: 'About the logo',
+		projects: { title: 'Summer campaign', clients: { name: 'Anna', company: 'Studio Zon' } }
+	}
+
+	it('says when in local time, who asks and keeps the message', () => {
+		expect(meetingRequestRow(request, '2026-11-27', 'Europe/Amsterdam')).toEqual({
+			id: 'r1',
+			when: 'Tomorrow 14:00 to 15:00',
+			who: 'Studio Zon · Summer campaign',
+			message: 'About the logo'
+		})
+	})
+
+	it('falls back to the client name, then to your client', () => {
+		const named = {
+			...request,
+			projects: { title: 'Logo', clients: { name: 'Anna', company: null } }
+		}
+		expect(meetingRequestRow(named, '2026-11-27', 'Europe/Amsterdam').who).toBe('Anna · Logo')
+		expect(
+			meetingRequestRow({ ...request, projects: null }, '2026-11-27', 'Europe/Amsterdam').who
+		).toBe('Your client')
 	})
 })

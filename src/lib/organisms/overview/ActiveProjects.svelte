@@ -1,8 +1,9 @@
 <script>
 	/**
 	 * The active projects as a row of outlined cards that scrolls sideways.
+	 * A project waiting for its contract to be signed carries a quiet draft label.
 	 * The row can be focused and scrolled with the arrow keys.
-	 * @type {{ projects: { id: string, title: string, stage: string, client: string, deadline: string | null, next: string | null }[] }}
+	 * @type {{ projects: { id: string, title: string, draft: boolean, stage: string, client: string, deadline: string | null, next: string | null }[] }}
 	 */
 	const { projects } = $props()
 
@@ -29,6 +30,7 @@
 							<span class="active-project-stage">{project.stage}</span>
 						</span>
 						<span class="active-project-line">
+							{#if project.draft}<span class="active-project-draft">Draft</span>{/if}
 							{project.client} · {project.deadline
 								? `deadline ${day(project.deadline)}`
 								: 'no deadline'}
@@ -138,6 +140,13 @@
 	.active-projects-quiet {
 		color: var(--color-text-calm);
 		font-size: var(--font-size-agenda-meta);
+	}
+
+	.active-project-draft {
+		margin-inline-end: var(--space-xs);
+		font-size: var(--font-size-agenda-label);
+		font-weight: 700;
+		text-transform: uppercase;
 	}
 
 	.active-project-next {

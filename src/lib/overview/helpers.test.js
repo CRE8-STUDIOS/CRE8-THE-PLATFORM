@@ -7,6 +7,7 @@ import {
 	deadlineLine,
 	freeAfter,
 	leaveTime,
+	meetingRequestsText,
 	nextStep,
 	projectStage,
 	upNext
@@ -133,5 +134,13 @@ describe('clock', () => {
 		)
 		expect(clockSentence(120, null)).toBe('Clocked in for 2 hours')
 		expect(clockSentence(1, null)).toBe('Clocked in for 1 minute')
+	})
+})
+
+describe('meetingRequestsText', () => {
+	it('counts the requests waiting for an answer', () => {
+		expect(meetingRequestsText(0)).toBeNull()
+		expect(meetingRequestsText(1)).toBe('1 meeting request to answer')
+		expect(meetingRequestsText(2)).toBe('2 meeting requests to answer')
 	})
 })
