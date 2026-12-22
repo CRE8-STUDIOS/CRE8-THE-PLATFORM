@@ -1,22 +1,37 @@
 <script>
 	import Button from '#lib/atoms/Button.svelte'
+	import Input from '#lib/atoms/Input.svelte'
 	import PasswordInput from '#lib/atoms/PasswordInput.svelte'
 	import AuthField from '#lib/molecules/AuthField.svelte'
 
-	/** @type {{ kind: 'freelancer' | 'client', form: { message?: string, success?: string, email?: string | null } | null | undefined }} */
+	/** @type {{ kind: 'freelancer' | 'client', form: { message?: string, success?: string, email?: string | null, exists?: boolean, waiting?: boolean } | null | undefined }} */
 	const { kind, form } = $props()
 
 	const error = $derived(form?.message ?? '')
 	const describedby = $derived(error ? 'signup-error' : undefined)
 	const invalid = $derived(error ? 'true' : undefined)
+	const waiting = $derived(Boolean(form?.success || form?.waiting))
 </script>
 
-{#if error}<p id="signup-error" class="auth-message" role="alert">{error}</p>{/if}
+{#if error}
+	<p id="signup-error" class="auth-message" role="alert">
+		{error}
+		{#if form?.exists}
+			<a href="/login/form?as={kind}">Log in</a> or
+			<a href="/login/forgot">reset your password</a>.
+		{/if}
+	</p>
+{/if}
 
-{#if form?.success}
-	<p class="auth-message" role="status">{form.success}</p>
+{#if waiting}
+	{#if form?.success}<p class="auth-message" role="status">{form.success}</p>{/if}
+	<form class="signup-resend" method="POST" action="?/resend">
+		<Input type="hidden" name="email" value={form?.email ?? ''} />
+		<p class="signup-switch">No email after a few minutes? Check your spam folder or</p>
+		<Button variant="light">Send it again</Button>
+	</form>
 {:else}
-	<form class="signup-form" method="POST">
+	<form class="signup-form" method="POST" action="?/create">
 		<AuthField
 			label="Email"
 			id="signup-email"
@@ -49,7 +64,8 @@
 </p>
 
 <style>
-	.signup-form {
+	.signup-form,
+	.signup-resend {
 		display: grid;
 		justify-items: center;
 		max-inline-size: var(--size-auth-form);
