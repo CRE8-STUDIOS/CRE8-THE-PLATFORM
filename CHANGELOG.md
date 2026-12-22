@@ -5,6 +5,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Finance overview with real numbers: income, costs and profit per year, what to set aside for btw and income tax, a chart and table per month, and the open and overdue facturen
+- Tax page with the btw return per quarter: boxes 1a, 1b, 1e, 3b and 5b, the total to pay or to get back, the due date, and facturen outside the EU on their own line
+- With the KOR the tax page shows the turnover this year against the KOR limit, with a warning from 80%
+- Contacts shows your clients with their details, open amount and facturen
+- Default btw rate and the percentage to set aside for income tax in Settings
+
+### Changed
+
+- All finance pages, including facturen, one factuur and expenses, use the calm line style
+- Facturen links to the Tax page instead of showing the btw guidance card
+
+### Fixed
+
+- New facturen get no btw with the KOR, unless they are reverse charge or outside the EU
+
+### Removed
+
+- The income tax and deductions cards on the tax page, they come back in version 2
+
 ## [1.0.0] (2026-11-24)
 
 ### Added
