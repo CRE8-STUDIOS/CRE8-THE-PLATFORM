@@ -52,9 +52,6 @@
 			{/if}
 		</div>
 	{/if}
-</CalmSection>
-
-<CalmSection id="docs-agreements" heading={paid ? 'Agreements' : 'Agreements together'}>
 	{#if paid}
 		<div class="docs-row">
 			<div>
@@ -66,7 +63,27 @@
 			</a>
 		</div>
 	{/if}
+	{#each data.quotes as quote (quote.id)}
+		<div class="docs-row">
+			<div>
+				<p class="docs-name">Quote</p>
+				<p class="docs-quiet">{quote.line}</p>
+			</div>
+			<a class="docs-button" href="{base}/money#money-quote">Open quote</a>
+		</div>
+	{/each}
+	{#each data.invoices as invoice (invoice.id)}
+		<div class="docs-row">
+			<div>
+				<p class="docs-name">{invoice.name}</p>
+				<p class="docs-quiet">{invoice.line}</p>
+			</div>
+			<a class="docs-button" href="/finance/invoices/{invoice.id}">Open factuur</a>
+		</div>
+	{/each}
+</CalmSection>
 
+<CalmSection id="docs-agreements" heading={paid ? 'Agreements' : 'Agreements together'}>
 	<form class="docs-row" method="POST" action="?/rounds" use:enhance={keep}>
 		<div>
 			<p class="docs-name">Feedback rounds</p>
