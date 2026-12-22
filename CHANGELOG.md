@@ -5,8 +5,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Finance overview with real numbers: income, costs and profit per year, what to set aside for btw and income tax, a chart and table per month, and the open and overdue facturen
+- Tax page with the btw return per quarter: boxes 1a, 1b, 1e, 3b and 5b, the total to pay or to get back, the due date, and facturen outside the EU on their own line
+- With the KOR the tax page shows the turnover this year against the KOR limit, with a warning from 80%
+- Contacts shows your clients with their details, open amount and facturen
+- Default btw rate and the percentage to set aside for income tax in Settings
+- Send the confirmation email again after signing up
+- The docs tab lists the contract, quotes and facturen of a project under documents
+
+### Changed
+
+- All finance pages, including facturen, one factuur and expenses, use the calm line style
+- Facturen links to the Tax page instead of showing the btw guidance card
+
 ### Fixed
 
+- New facturen get no btw with the KOR, unless they are reverse charge or outside the EU
 - Reset password: the link from the email now opens the page to choose a new password, an expired link goes back to forgot password
 - Signup with an email that already has an account now says so and links to login and reset password, instead of waiting for an email that never comes
 - Login errors are written in plain words
@@ -14,10 +30,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Meeting requests from clients can be answered at the top of Appointments, and the overview says when requests are waiting
 - Project updates have their own Updates tab on client projects, in the calm line style of the other tabs
 
-### Added
+### Removed
 
-- Send the confirmation email again after signing up
-- The docs tab lists the contract, quotes and facturen of a project under documents
+- The income tax and deductions cards on the tax page, they come back in version 2
 
 ## [1.0.0] (2026-11-24)
 

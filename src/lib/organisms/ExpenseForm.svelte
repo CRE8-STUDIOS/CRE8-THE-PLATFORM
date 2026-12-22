@@ -1,41 +1,63 @@
 <script>
-	import Heading from '#lib/atoms/Heading.svelte'
-	import Button from '#lib/atoms/Button.svelte'
-	import TextField from '#lib/molecules/TextField.svelte'
-	import SelectField from '#lib/molecules/SelectField.svelte'
+	import OutlineButton from '#lib/atoms/OutlineButton.svelte'
+	import CalmSection from '#lib/molecules/CalmSection.svelte'
+	import CalmField from '#lib/molecules/CalmField.svelte'
+	import CalmSelectField from '#lib/molecules/CalmSelectField.svelte'
+	import { VAT_RATES } from '#lib/utils/constants.js'
 
 	/** @type {{ projects: { value: string, label: string }[] }} */
 	const { projects } = $props()
 
-	const vatRates = [
-		{ value: '21', label: '21%' },
-		{ value: '9', label: '9%' },
-		{ value: '0', label: '0%' }
-	]
+	const vatRates = VAT_RATES.map((rate) => ({ value: String(rate), label: `${rate}%` }))
 </script>
 
-<section class="expense-form card rough-edge">
-	<Heading>Add expense</Heading>
-	<form method="POST" action="?/add" enctype="multipart/form-data">
-		<TextField label="Supplier" name="supplier" />
-		<TextField label="Date" type="date" name="date" hint="Empty = today" />
-		<TextField label="Amount excl. btw (€)" name="amount_excl_vat" inputmode="decimal" required />
-		<SelectField label="Btw rate" name="vat_rate" options={vatRates} value="21" empty="No btw" />
-		<TextField
+<CalmSection id="expense-form" heading="Add expense">
+	<form class="expense-form" method="POST" action="?/add" enctype="multipart/form-data">
+		<CalmField label="Supplier" name="supplier" optional />
+		<CalmField label="Date" type="date" name="date" hint="Empty is today" optional />
+		<CalmField label="Amount excl. btw (€)" name="amount_excl_vat" inputmode="decimal" required />
+		<CalmSelectField
+			label="Btw rate"
+			name="vat_rate"
+			options={vatRates}
+			value={vatRates[0].value}
+			empty="No btw"
+		/>
+		<CalmField
 			label="Btw amount (€)"
 			name="vat_amount"
 			inputmode="decimal"
-			hint="Empty = calculated from the rate"
+			hint="Empty is calculated from the rate"
+			optional
 		/>
-		<TextField label="Category" name="category" placeholder="e.g. equipment, travel, software" />
-		<SelectField label="Project" name="project_id" options={projects} empty="None" />
-		<TextField
-			label="Receipt (image or PDF, max 10 MB)"
+		<CalmField
+			label="Category"
+			name="category"
+			placeholder="e.g. equipment, travel, software"
+			optional
+		/>
+		<CalmSelectField label="Project" name="project_id" options={projects} empty="None" optional />
+		<CalmField
+			label="Receipt"
 			type="file"
 			name="receipt"
 			accept="image/*,application/pdf"
+			hint="Image or PDF, max 10 MB"
+			optional
 		/>
-		<TextField label="Note" name="note" />
-		<Button variant="primary">Add expense</Button>
+		<CalmField label="Note" name="note" optional />
+		<div class="expense-form-end"><OutlineButton strong>Add expense</OutlineButton></div>
 	</form>
-</section>
+</CalmSection>
+
+<style>
+	.expense-form {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		gap: var(--space-m) var(--space-s);
+	}
+
+	.expense-form-end {
+		grid-column: 1 / -1;
+	}
+</style>

@@ -8,10 +8,20 @@
 	const { expenses, projects } = $derived(data)
 </script>
 
-<FinanceHeader current="/finance/expenses" />
+<svelte:head><title>Expenses · CRE8</title></svelte:head>
 
-<div class="card-grid">
+<div class="finance">
+	<FinanceHeader current="/finance/expenses" />
 	<FormNotice {form} />
 	<ExpenseList {expenses} />
 	<ExpenseForm {projects} />
 </div>
+
+<style>
+	.finance {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-xl);
+		max-inline-size: 60rem;
+	}
+</style>
