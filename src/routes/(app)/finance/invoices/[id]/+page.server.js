@@ -44,6 +44,7 @@ export const load = async ({ locals, params }) => {
 		})),
 		project,
 		clients,
+		timezone: locals.timezone,
 		openRequests: (approvedRequests ?? []).filter(({ id: requestId }) => !billedIds.has(requestId))
 	}
 }

@@ -9,13 +9,15 @@
 	const { data, form } = $props()
 	const { invoice, lines, project, clients, openRequests, timezone } = $derived(data)
 	const isDraft = $derived(invoice.status === 'draft')
+	const title = $derived(
+		`Factuur ${invoice.invoice_number ?? '(draft)'}${invoice.credits_invoice_id ? ' · credit factuur' : ''}`
+	)
 </script>
 
-<PageHeader
-	title={`Factuur ${invoice.invoice_number ?? '(draft)'}${invoice.credits_invoice_id ? ' · credit factuur' : ''}`}
-	back={{ href: '/finance', text: 'Finance' }}
-/>
-<div class="card-grid">
+<svelte:head><title>{title} · CRE8</title></svelte:head>
+
+<div class="finance">
+	<PageHeader {title} back={{ href: '/finance', text: 'Facturen' }} />
 	<FormNotice {form} />
 	{#if isDraft}
 		<InvoiceSettings {invoice} {clients} />
@@ -28,3 +30,12 @@
 		isCredit={Boolean(invoice.credits_invoice_id)}
 	/>
 </div>
+
+<style>
+	.finance {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-xl);
+		max-inline-size: 60rem;
+	}
+</style>
