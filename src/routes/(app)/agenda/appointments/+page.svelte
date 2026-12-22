@@ -1,14 +1,19 @@
 <script>
 	import MascotBar from '#lib/molecules/MascotBar.svelte'
+	import FormNotice from '#lib/molecules/FormNotice.svelte'
 	import AppointmentList from '#lib/organisms/AppointmentList.svelte'
+	import MeetingRequests from '#lib/organisms/MeetingRequests.svelte'
 
-	const { data } = $props()
+	const { data, form } = $props()
 </script>
 
 <svelte:head><title>Appointments · CRE8</title></svelte:head>
 
 <h1>Appointments</h1>
 <MascotBar />
+
+<FormNotice {form} />
+<MeetingRequests requests={data.meetingRequests} />
 
 <div class="appointment-lists">
 	<AppointmentList heading="Meetings" rows={data.meetings} empty="No meetings planned." />
