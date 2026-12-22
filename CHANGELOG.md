@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Reset password: the link from the email now opens the page to choose a new password, an expired link goes back to forgot password
+- Signup with an email that already has an account now says so and links to login and reset password, instead of waiting for an email that never comes
+- Login errors are written in plain words
+
+### Added
+
+- Send the confirmation email again after signing up
+
 ## [1.0.0] (2026-11-24)
 
 ### Added

@@ -1,8 +1,11 @@
 import { redirect } from '@sveltejs/kit'
 import { safeRedirect } from '#lib/server/form.js'
+import { startRecovery } from '#lib/server/recovery.js'
+
+const RESET_ROUTE = '/login/reset'
 
 /** @type {import('./$types').RequestHandler} */
-export const GET = async ({ url, locals }) => {
+export const GET = async ({ url, locals, cookies }) => {
 	const { searchParams } = url
 	const code = searchParams.get('code')
 	const tokenHash = searchParams.get('token_hash')
@@ -10,6 +13,7 @@ export const GET = async ({ url, locals }) => {
 		searchParams.get('type')
 	)
 	const next = safeRedirect(searchParams.get('next'))
+	const recovering = next === RESET_ROUTE || type === 'recovery'
 
 	const confirm = async () => {
 		if (code) return (await locals.supabase.auth.exchangeCodeForSession(code)).error
@@ -19,7 +23,15 @@ export const GET = async ({ url, locals }) => {
 	}
 
 	const error = await confirm()
+
+	if (error && recovering) redirect(303, '/login/forgot?expired')
 	if (error)
 		redirect(303, `/login?error=${encodeURIComponent(`Confirmation failed: ${error.message}`)}`)
+
+	if (recovering) {
+		startRecovery(cookies)
+		redirect(303, RESET_ROUTE)
+	}
+
 	redirect(303, next)
 }
