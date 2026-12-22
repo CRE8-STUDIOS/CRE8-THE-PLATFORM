@@ -1,46 +1,96 @@
 <script>
-	import Heading from '#lib/atoms/Heading.svelte'
-	import Money from '#lib/atoms/Money.svelte'
-	import StatusLabel from '#lib/atoms/StatusLabel.svelte'
+	import CalmSection from '#lib/molecules/CalmSection.svelte'
+	import { euro } from '#lib/utils/format.js'
 
 	/** @type {{ invoices: { id: string | null, invoice_number: string | null, status: string | null, total: number | null, is_overdue: boolean | null, days_overdue: number | null, credits_invoice_id: string | null, clientName: string }[] }} */
 	const { invoices } = $props()
+
+	const state = (/** @type {(typeof invoices)[number]} */ invoice) =>
+		invoice.is_overdue
+			? `${invoice.days_overdue} ${invoice.days_overdue === 1 ? 'day' : 'days'} overdue`
+			: invoice.status === 'paid'
+				? 'Paid'
+				: invoice.status === 'sent'
+					? 'Sent, not paid yet'
+					: 'Draft'
 </script>
 
-<section class="invoice-list card rough-edge span-full">
-	<Heading>Facturen</Heading>
+<CalmSection id="invoice-list" heading="Facturen">
+	{#snippet aside()}{invoices.length || ''}{/snippet}
 	{#if invoices.length}
-		<div class="table-scroll">
-			<table>
-				<thead>
-					<tr>
-						<th scope="col">Number</th>
-						<th scope="col">Client</th>
-						<th scope="col" class="number">Total</th>
-						<th scope="col">Status</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each invoices as { id, invoice_number, status, total, is_overdue, days_overdue, credits_invoice_id, clientName } (id)}
-						<tr>
-							<td>
-								<a href="/finance/invoices/{id}">{invoice_number ?? 'Draft'}</a>
-								{#if credits_invoice_id}<span class="text-small text-muted">
-										credit factuur
-									</span>{/if}
-							</td>
-							<td>{clientName}</td>
-							<td class="number"><Money value={total} /></td>
-							<td>
-								<StatusLabel status={is_overdue ? 'overdue' : (status ?? 'draft')} />
-								{#if is_overdue}<span class="text-small text-muted">{days_overdue} days</span>{/if}
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+		<ul class="invoice-list">
+			{#each invoices as invoice (invoice.id)}
+				<li>
+					<a href="/finance/invoices/{invoice.id}">
+						<span class="invoice-list-title">
+							{invoice.invoice_number ?? 'Draft'} · {invoice.clientName}
+						</span>
+						<span class="invoice-list-line" class:overdue={invoice.is_overdue}>
+							{state(invoice)}{#if invoice.credits_invoice_id}{' '}· credit factuur{/if}
+						</span>
+					</a>
+					<span class="invoice-list-amount">{euro(invoice.total)}</span>
+				</li>
+			{/each}
+		</ul>
 	{:else}
-		<p class="text-muted">No facturen yet.</p>
+		<p class="invoice-list-empty">No facturen yet. Make your first one below.</p>
 	{/if}
-</section>
+</CalmSection>
+
+<style>
+	.invoice-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-s);
+		padding-block: var(--space-s);
+		border-block-end: var(--line-quiet);
+	}
+
+	a {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	a:hover .invoice-list-title {
+		text-decoration: underline;
+	}
+
+	.invoice-list-title {
+		font-size: var(--font-size-small);
+		font-weight: 700;
+	}
+
+	.invoice-list-line {
+		color: var(--color-text-calm);
+		font-size: var(--font-size-agenda-meta);
+	}
+
+	.overdue {
+		color: var(--color-error);
+	}
+
+	.invoice-list-amount {
+		font-size: var(--font-size-small);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.invoice-list-empty {
+		padding: var(--space-m);
+		border: var(--line-dashed);
+		border-radius: var(--radius-item);
+		color: var(--color-text-calm);
+		font-size: var(--font-size-small);
+	}
+</style>
