@@ -48,7 +48,11 @@
 		</div>
 
 		<div class="overview-cards">
-			<MeetingsCard meetings={data.meetings} toSend={data.toSend} />
+			<MeetingsCard
+				meetings={data.meetings}
+				meetingRequests={data.meetingRequests}
+				toSend={data.toSend}
+			/>
 			<TasksCard tasks={data.tasks} today={data.today} />
 			<DeadlinesCard deadlines={data.deadlines} days={DEADLINE_DAYS} />
 		</div>
