@@ -30,6 +30,10 @@
 		your accountant.
 	</p>
 
+	{#if data.rulesFrom}
+		<p class="quiet">Tax rules for {data.year} are not set yet, using {data.rulesFrom}.</p>
+	{/if}
+
 	{#if data.usesKor}
 		<CalmSection id="tax-kor" heading="Btw with the KOR">
 			{#snippet aside()}Due {longDay(data.dueDate)} if you file{/snippet}

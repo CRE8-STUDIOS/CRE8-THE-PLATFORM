@@ -1,4 +1,4 @@
-import { fillAll } from '#lib/guide/rules.js'
+import { fillAll, pickRules } from '#lib/guide/rules.js'
 import { appTour, moneyLessons } from '#lib/guide/content.js'
 import { words } from '#lib/guide/words.js'
 import { wordId } from '#lib/guide/progress.js'
@@ -9,7 +9,7 @@ import { wordId } from '#lib/guide/progress.js'
 
 /**
  * The tax rules for this year. A key that is not set for this year yet
- * falls back to the latest year that has it.
+ * falls back to the latest year that has it, and `years` says which year that is.
  * @param {Supabase} supabase
  * @param {number} [year]
  */
@@ -19,10 +19,7 @@ export const loadRules = async (supabase, year = new Date().getFullYear()) => {
 		.select('year, key, value')
 		.lte('year', year)
 		.order('year', { ascending: false })
-	/** @type {import('#lib/guide/rules.js').Rules} */
-	const rules = {}
-	for (const row of data ?? []) if (!(row.key in rules)) rules[row.key] = Number(row.value)
-	return { rules, year: data?.[0]?.year ?? year }
+	return { ...pickRules(data ?? []), year: data?.[0]?.year ?? year }
 }
 
 /**

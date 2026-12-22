@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - With the KOR the tax page shows the turnover this year against the KOR limit, with a warning from 80%
 - Contacts shows your clients with their details, open amount and facturen
 - Default btw rate and the percentage to set aside for income tax in Settings
+- Tax rules for 2027, and a quiet line on the finance overview and tax page when the rules of a year are not set yet
 - Send the confirmation email again after signing up
 - The docs tab lists the contract, quotes and facturen of a project under documents
 
@@ -23,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - New facturen get no btw with the KOR, unless they are reverse charge or outside the EU
+- In January the finance overview uses the tax rules of the year the btw quarter belongs to
 - Reset password: the link from the email now opens the page to choose a new password, an expired link goes back to forgot password
 - Signup with an email that already has an account now says so and links to login and reset password, instead of waiting for an email that never comes
 - Login errors are written in plain words

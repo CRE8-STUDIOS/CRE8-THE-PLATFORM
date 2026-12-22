@@ -80,6 +80,11 @@
 				/>
 			{/if}
 		</dl>
+		{#if data.rulesFrom}
+			<p class="quiet">
+				Tax rules for {data.rulesYear} are not set yet, using {data.rulesFrom}.
+			</p>
+		{/if}
 	</CalmSection>
 
 	<CalmSection id="finance-months" heading="Per month">
@@ -158,6 +163,12 @@
 
 	dl {
 		margin: 0;
+	}
+
+	.quiet {
+		color: var(--color-text-calm);
+		font-size: var(--font-size-agenda-meta);
+		line-height: 1.5;
 	}
 
 	.chart-key {
