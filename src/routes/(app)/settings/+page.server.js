@@ -3,7 +3,8 @@ import {
 	ASSISTANT_COLORS,
 	ASSISTANT_NAME_MAX,
 	ASSISTANT_SHAPES,
-	BUSINESS_TYPES
+	BUSINESS_TYPES,
+	VAT_RATES
 } from '#lib/utils/constants.js'
 
 /** @type {import('./$types').PageServerLoad} */
@@ -24,6 +25,9 @@ export const actions = {
 			.split(',')
 			.map((value) => Number(value.trim()))
 			.filter((days) => Number.isInteger(days) && days > 0)
+		const reservePercent = number(formData, 'tax_reserve_percent')
+		if (reservePercent !== null && (reservePercent < 0 || reservePercent > 100))
+			return failMessage('Set aside for income tax is a percentage from 0 to 100.')
 
 		const { error } = await locals.supabase
 			.from('profiles')
@@ -41,6 +45,10 @@ export const actions = {
 				uses_kor: checkbox(formData, 'uses_kor'),
 				is_starter: checkbox(formData, 'is_starter'),
 				default_hourly_rate: number(formData, 'default_hourly_rate'),
+				default_vat_rate: Number(
+					oneOf(text(formData, 'default_vat_rate'), VAT_RATES.map(String), String(VAT_RATES[0]))
+				),
+				tax_reserve_percent: reservePercent,
 				invoice_prefix: text(formData, 'invoice_prefix'),
 				payment_term_days: number(formData, 'payment_term_days') ?? 30,
 				reminder_days: reminderDays.length ? reminderDays : [3, 14, 30]

@@ -4,7 +4,7 @@
 	import TextField from '#lib/molecules/TextField.svelte'
 	import SelectField from '#lib/molecules/SelectField.svelte'
 	import CheckboxField from '#lib/molecules/CheckboxField.svelte'
-	import { BUSINESS_TYPES, toOptions } from '#lib/utils/constants.js'
+	import { BUSINESS_TYPES, VAT_RATES, toOptions } from '#lib/utils/constants.js'
 
 	/** @type {{ business: import('#lib/database.types.js').Tables<'profiles'>, email: string }} */
 	const { business, email } = $props()
@@ -63,6 +63,19 @@
 				name="default_hourly_rate"
 				inputmode="decimal"
 				value={business.default_hourly_rate ?? ''}
+			/>
+			<SelectField
+				label="Default btw rate"
+				name="default_vat_rate"
+				options={VAT_RATES.map((rate) => ({ value: String(rate), label: `${rate}%` }))}
+				value={String(business.default_vat_rate)}
+			/>
+			<TextField
+				label="Set aside for income tax (%)"
+				name="tax_reserve_percent"
+				inputmode="decimal"
+				value={business.tax_reserve_percent ?? ''}
+				hint="The part of your profit you keep apart for income tax. Ask your accountant what fits you."
 			/>
 			<TextField
 				label="Invoice prefix (optional)"
