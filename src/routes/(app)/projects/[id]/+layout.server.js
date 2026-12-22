@@ -59,6 +59,11 @@ export const load = async ({ locals, params }) => {
 		...(paid
 			? [
 					{
+						href: `${base}/updates`,
+						text: 'Updates',
+						help: 'Post progress here. Your client sees the updates you share in the portal.'
+					},
+					{
 						href: `${base}/money`,
 						text: 'Money',
 						help: 'Quote, hours, what you really earn per hour, and what to put aside for btw and tax.'
