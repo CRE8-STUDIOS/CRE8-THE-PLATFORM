@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fillAll, fillRules, formatRule } from './rules.js'
+import { BTW_RULES, fallbackYear, fillAll, fillRules, formatRule, pickRules } from './rules.js'
 import { moneyLessons } from './content.js'
+import { openQuarter } from '#lib/finance/helpers.js'
 
 const rules = { kvk_registration_fee: 85.15, kor_turnover_limit: 20000, vpb_rate_high: 25.8 }
 
@@ -26,6 +27,46 @@ describe('tax rules', () => {
 		const lesson = fillAll(moneyLessons[1], rules)
 		expect(lesson.steps[1].bot[1]).toContain('85,15 euro')
 		expect(lesson.steps[1].options[0].next).toBe(2)
+	})
+})
+
+describe('rules per year', () => {
+	// Like the database gives them: up to the year asked for, latest year first
+	const all = [
+		{ year: 2027, key: 'btw_rate_standard', value: 21 },
+		{ year: 2027, key: 'btw_rate_reduced', value: 9 },
+		{ year: 2027, key: 'btw_rate_zero', value: 0 },
+		{ year: 2027, key: 'zelfstandigenaftrek', value: 900 },
+		{ year: 2026, key: 'btw_rate_standard', value: 21 },
+		{ year: 2026, key: 'btw_rate_reduced', value: 9 },
+		{ year: 2026, key: 'btw_rate_zero', value: 0 },
+		{ year: 2026, key: 'zelfstandigenaftrek', value: 1200 },
+		{ year: 2026, key: 'kvk_registration_fee', value: 85.15 }
+	]
+	const upTo = (/** @type {number} */ year) => pickRules(all.filter((row) => row.year <= year))
+
+	it('uses the values of 2027 in 2027 and of 2026 in 2026', () => {
+		expect(upTo(2027).rules.zelfstandigenaftrek).toBe(900)
+		expect(upTo(2026).rules.zelfstandigenaftrek).toBe(1200)
+		expect(fallbackYear(upTo(2027).years, BTW_RULES, 2027)).toBeNull()
+	})
+
+	it('falls back per key and says from which year', () => {
+		const { rules, years } = upTo(2027)
+		expect(rules.kvk_registration_fee).toBe(85.15)
+		expect(fallbackYear(years, ['kvk_registration_fee'], 2027)).toBe(2026)
+		expect(fallbackYear(upTo(2026).years, BTW_RULES, 2027)).toBe(2026)
+	})
+
+	it('says nothing about a key that no year has', () => {
+		expect(fallbackYear(upTo(2027).years, ['unknown'], 2027)).toBeNull()
+	})
+
+	it('uses the rules of 2026 on 15 January 2027, when Q4 2026 is still due', () => {
+		const quarter = openQuarter('2027-01-15')
+		expect(quarter).toEqual({ year: 2026, quarter: 4 })
+		expect(upTo(quarter.year).years.btw_rate_standard).toBe(2026)
+		expect(fallbackYear(upTo(quarter.year).years, BTW_RULES, quarter.year)).toBeNull()
 	})
 })
 

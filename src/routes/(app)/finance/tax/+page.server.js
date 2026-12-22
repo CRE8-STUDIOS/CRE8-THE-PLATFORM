@@ -1,4 +1,5 @@
 import { loadRules } from '#lib/server/guide.js'
+import { BTW_RULES, fallbackYear } from '#lib/guide/rules.js'
 import {
 	loadCountedInvoices,
 	loadExpenses,
@@ -34,7 +35,7 @@ export const load = async ({ locals, url }) => {
 	const next = nextQuarter(quarter)
 	const year = { start: `${quarter.year}-01-01`, end: `${quarter.year + 1}-01-01` }
 
-	const [profile, { rules }] = await Promise.all([
+	const [profile, { rules, years }] = await Promise.all([
 		loadFinanceProfile(supabase, locals.user?.id ?? ''),
 		loadRules(supabase, quarter.year)
 	])
@@ -55,6 +56,11 @@ export const load = async ({ locals, url }) => {
 				: null,
 		dueDate: quarterDueDate(quarter),
 		usesKor: profile.usesKor,
+		rulesFrom: fallbackYear(
+			years,
+			profile.usesKor ? ['kor_turnover_limit'] : BTW_RULES,
+			quarter.year
+		),
 		rates: {
 			standard: rules.btw_rate_standard ?? null,
 			reduced: rules.btw_rate_reduced ?? null,

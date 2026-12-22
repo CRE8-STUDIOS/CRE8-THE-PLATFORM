@@ -1,4 +1,5 @@
 import { id, text, oneOf, failMessage, failWith } from '#lib/server/form.js'
+import { loadRules } from '#lib/server/guide.js'
 import { projectOptions } from '#lib/server/projects.js'
 import {
 	todayIn,
@@ -33,15 +34,10 @@ export const load = async ({ locals, url }) => {
 				.select('started_at, ended_at')
 				.gte('started_at', toUtcIso(`${year}-01-01`, timezone) ?? '')
 
-	const [week, total, criterion, projects, project] = await Promise.all([
+	const [week, total, { rules }, projects, project] = await Promise.all([
 		projectId ? weekQuery.eq('project_id', projectId) : weekQuery,
 		totalQuery,
-		supabase
-			.from('tax_rules')
-			.select('value')
-			.eq('year', year)
-			.eq('key', 'hours_criterion')
-			.maybeSingle(),
+		loadRules(supabase, year),
 		projectOptions(supabase),
 		projectId
 			? supabase.from('projects').select('id, title').eq('id', projectId).maybeSingle()
@@ -50,7 +46,7 @@ export const load = async ({ locals, url }) => {
 
 	const entries = week.data ?? []
 	const hours = totalHours(total.data ?? [])
-	const hoursCriterion = Number(criterion.data?.value ?? 1225)
+	const hoursCriterion = rules.hours_criterion ?? 1225
 
 	return {
 		monday,
