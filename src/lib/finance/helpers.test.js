@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
 	countedBetween,
 	expenseCost,
+	invoiceState,
 	korProgress,
 	openAmount,
 	openQuarter,
@@ -241,5 +242,21 @@ describe('openAmount', () => {
 				{ status: 'sent', total: -121 }
 			])
 		).toBe(1089)
+	})
+})
+
+describe('invoiceState', () => {
+	it('says where a factuur is', () => {
+		expect(invoiceState({ status: 'draft', is_overdue: false, days_overdue: null })).toBe('Draft')
+		expect(invoiceState({ status: 'sent', is_overdue: false, days_overdue: null })).toBe(
+			'Sent, not paid yet'
+		)
+		expect(invoiceState({ status: 'sent', is_overdue: true, days_overdue: 1 })).toBe(
+			'1 day overdue'
+		)
+		expect(invoiceState({ status: 'sent', is_overdue: true, days_overdue: 3 })).toBe(
+			'3 days overdue'
+		)
+		expect(invoiceState({ status: 'paid', is_overdue: false, days_overdue: null })).toBe('Paid')
 	})
 })

@@ -1,18 +1,10 @@
 <script>
 	import CalmSection from '#lib/molecules/CalmSection.svelte'
 	import { euro } from '#lib/utils/format.js'
+	import { invoiceState } from '#lib/finance/helpers.js'
 
 	/** @type {{ invoices: { id: string | null, invoice_number: string | null, status: string | null, total: number | null, is_overdue: boolean | null, days_overdue: number | null, credits_invoice_id: string | null, clientName: string }[] }} */
 	const { invoices } = $props()
-
-	const state = (/** @type {(typeof invoices)[number]} */ invoice) =>
-		invoice.is_overdue
-			? `${invoice.days_overdue} ${invoice.days_overdue === 1 ? 'day' : 'days'} overdue`
-			: invoice.status === 'paid'
-				? 'Paid'
-				: invoice.status === 'sent'
-					? 'Sent, not paid yet'
-					: 'Draft'
 </script>
 
 <CalmSection id="invoice-list" heading="Facturen">
@@ -26,7 +18,7 @@
 							{invoice.invoice_number ?? 'Draft'} · {invoice.clientName}
 						</span>
 						<span class="invoice-list-line" class:overdue={invoice.is_overdue}>
-							{state(invoice)}{#if invoice.credits_invoice_id}{' '}· credit factuur{/if}
+							{invoiceState(invoice)}{#if invoice.credits_invoice_id}{' '}· credit factuur{/if}
 						</span>
 					</a>
 					<span class="invoice-list-amount">{euro(invoice.total)}</span>

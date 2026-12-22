@@ -237,3 +237,15 @@ export const openAmount = (
 	total(
 		invoices.filter(({ status }) => status === 'sent').map((invoice) => Number(invoice.total ?? 0))
 	)
+
+/** "Paid", "Sent, not paid yet", "3 days overdue" or "Draft" */
+export const invoiceState = (
+	/** @type {{ status: string | null, is_overdue: boolean | null, days_overdue: number | null }} */ invoice
+) =>
+	invoice.is_overdue
+		? `${invoice.days_overdue} ${invoice.days_overdue === 1 ? 'day' : 'days'} overdue`
+		: invoice.status === 'paid'
+			? 'Paid'
+			: invoice.status === 'sent'
+				? 'Sent, not paid yet'
+				: 'Draft'
