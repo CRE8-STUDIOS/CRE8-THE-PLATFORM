@@ -7,7 +7,8 @@ import { stepHref, stepIndex } from '#lib/utils/onboarding.js'
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ locals, parent, url }) => {
-	if (locals.onboarded) return { onboarding: null }
+	// The assistant page itself comes in version 2. Until then this is only the start of CRE8.
+	if (locals.onboarded) redirect(303, '/overview')
 
 	const { profile, assistant } = await parent()
 

@@ -1,6 +1,8 @@
 import { error } from '@sveltejs/kit'
 import { id, text, failWith } from '#lib/server/form.js'
 import { signedUrls } from '#lib/server/form.js'
+import { mailFreelancer } from '#lib/server/email.js'
+import { todayIn } from '#lib/utils/dates.js'
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ locals, params }) => {
@@ -79,6 +81,17 @@ export const load = async ({ locals, params }) => {
 	for (const row of docRows ?? [])
 		if (!documents.some((doc) => doc.kind === row.kind)) documents.push(row)
 
+	const [{ data: quotes }, { data: reviews }] = await Promise.all([
+		supabase
+			.from('quotes')
+			.select(
+				'id, quote_number, status, intro, valid_until, amount_excl_vat, vat_total, total, accepted_at, client_note, quote_lines(id, description, quantity, unit_price, position)'
+			)
+			.eq('project_id', projectId)
+			.order('created_at', { ascending: false }),
+		supabase.rpc('portal_review_items', { p_project_id: projectId })
+	])
+
 	const boardList = boards.data ?? []
 	const fileList = files.data ?? []
 	const [fileUrls, imageUrls] = await Promise.all([
@@ -99,6 +112,12 @@ export const load = async ({ locals, params }) => {
 	return {
 		documents: documents.sort((a) => (a.kind === 'briefing' ? -1 : 1)),
 		project,
+		reviews: reviews ?? [],
+		quotes: (quotes ?? []).map(({ quote_lines, ...quote }) => ({
+			...quote,
+			expired: Boolean(quote.valid_until && quote.valid_until < todayIn('Europe/Amsterdam')),
+			lines: [...quote_lines].sort((a, b) => a.position - b.position)
+		})),
 		updates: updates.data ?? [],
 		contract: contract.data,
 		requests: requests.data ?? [],
@@ -130,17 +149,70 @@ export const load = async ({ locals, params }) => {
 
 /** @type {import('./$types').Actions} */
 export const actions = {
-	signContract: async ({ request, locals }) => {
+	acceptQuote: async ({ request, locals, params, url }) => {
+		const formData = await request.formData()
+		const { error: acceptError } = await locals.supabase.rpc('respond_to_quote', {
+			p_quote_id: id(formData, 'quote_id'),
+			p_approve: true,
+			p_signature: text(formData, 'signature') ?? ''
+		})
+		if (acceptError) return failWith(acceptError)
+		await mailFreelancer({ locals, url }, params.projectId, 'accepted', {
+			what: 'quote',
+			path: `/projects/${params.projectId}/quote`
+		})
+		return { success: 'Quote accepted and signed. Thank you!' }
+	},
+
+	declineQuote: async ({ request, locals, params, url }) => {
+		const formData = await request.formData()
+		const note = text(formData, 'note')
+		const { error: declineError } = await locals.supabase.rpc('respond_to_quote', {
+			p_quote_id: id(formData, 'quote_id'),
+			p_approve: false,
+			p_note: note ?? undefined
+		})
+		if (declineError) return failWith(declineError)
+		await mailFreelancer({ locals, url }, params.projectId, 'declined', {
+			what: 'quote',
+			note,
+			path: `/projects/${params.projectId}/quote`
+		})
+		return { success: 'Quote declined.' }
+	},
+
+	review: async ({ request, locals, params, url }) => {
+		const formData = await request.formData()
+		const approve = text(formData, 'answer') === 'approve'
+		const feedback = text(formData, 'feedback')
+		const { error: reviewError } = await locals.supabase.rpc('respond_to_review', {
+			p_item_id: id(formData, 'item_id'),
+			p_approve: approve,
+			p_feedback: feedback ?? undefined
+		})
+		if (reviewError) return failWith(reviewError)
+		await mailFreelancer({ locals, url }, params.projectId, approve ? 'approved' : 'changes', {
+			what: text(formData, 'title')?.slice(0, 120) ?? 'work',
+			note: approve ? null : feedback,
+			path: `/projects/${params.projectId}/board`
+		})
+		return { success: approve ? 'Approved. Thank you!' : 'Your feedback is sent.' }
+	},
+
+	signContract: async ({ request, locals, params, url }) => {
 		const formData = await request.formData()
 		const { error: signError } = await locals.supabase.rpc('sign_contract', {
 			p_contract_id: id(formData, 'contract_id'),
 			p_signature: text(formData, 'signature') ?? ''
 		})
 		if (signError) return failWith(signError)
+		await mailFreelancer({ locals, url }, params.projectId, 'signed', {
+			path: `/projects/${params.projectId}/contract`
+		})
 		return { success: 'Contract signed. Thank you!' }
 	},
 
-	approveRequest: async ({ request, locals }) => {
+	approveRequest: async ({ request, locals, params, url }) => {
 		const formData = await request.formData()
 		const { error: approveError } = await locals.supabase.rpc('respond_to_request', {
 			p_request_id: id(formData, 'request_id'),
@@ -148,19 +220,27 @@ export const actions = {
 			p_signature: text(formData, 'signature') ?? ''
 		})
 		if (approveError) return failWith(approveError)
+		await mailFreelancer({ locals, url }, params.projectId, 'accepted', {
+			what: 'price for extra work',
+			path: `/projects/${params.projectId}/requests`
+		})
 		return { success: 'Request approved and signed.' }
 	},
 
-	declineRequest: async ({ request, locals }) => {
+	declineRequest: async ({ request, locals, params, url }) => {
 		const { error: declineError } = await locals.supabase.rpc('respond_to_request', {
 			p_request_id: id(await request.formData(), 'request_id'),
 			p_approve: false
 		})
 		if (declineError) return failWith(declineError)
+		await mailFreelancer({ locals, url }, params.projectId, 'declined', {
+			what: 'price for extra work',
+			path: `/projects/${params.projectId}/requests`
+		})
 		return { success: 'Request declined.' }
 	},
 
-	createRequest: async ({ request, locals, params }) => {
+	createRequest: async ({ request, locals, params, url }) => {
 		const formData = await request.formData()
 		const { error: createError } = await locals.supabase.rpc('client_create_request', {
 			p_project_id: params.projectId,
@@ -168,10 +248,14 @@ export const actions = {
 			p_description: text(formData, 'description') ?? undefined
 		})
 		if (createError) return failWith(createError)
+		await mailFreelancer({ locals, url }, params.projectId, 'wish', {
+			what: text(formData, 'title')?.slice(0, 120),
+			path: `/projects/${params.projectId}/requests`
+		})
 		return { success: 'Sent! You will get a price to approve.' }
 	},
 
-	requestMeeting: async ({ request, locals, params }) => {
+	requestMeeting: async ({ request, locals, params, url }) => {
 		const formData = await request.formData()
 		const { error: meetingError } = await locals.supabase.rpc('request_meeting', {
 			p_project_id: params.projectId,
@@ -179,6 +263,9 @@ export const actions = {
 			p_message: text(formData, 'message') ?? undefined
 		})
 		if (meetingError) return failWith(meetingError)
+		await mailFreelancer({ locals, url }, params.projectId, 'meeting', {
+			path: '/agenda/appointments'
+		})
 		return { success: 'Meeting requested. You will see it here once it is confirmed.' }
 	},
 

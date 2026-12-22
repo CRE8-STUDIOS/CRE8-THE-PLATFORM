@@ -1,4 +1,5 @@
 import { text, failWith } from '#lib/server/form.js'
+import { mailClient } from '#lib/server/email.js'
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ locals, params }) => {
@@ -44,13 +45,14 @@ export const actions = {
 		return { success: 'Saved.' }
 	},
 
-	send: async ({ locals, params }) => {
+	send: async ({ locals, params, url }) => {
 		const { error } = await locals.supabase
 			.from('contracts')
 			.update({ status: 'sent', sent_at: new Date().toISOString() })
 			.eq('project_id', params.id)
 		if (error) return failWith(error)
-		return { success: 'Sent. Your client can now sign it in the portal.' }
+		const mailed = await mailClient({ locals, url }, { kind: 'contract', projectId: params.id })
+		return { success: `Sent. Your client can now sign it in the portal. ${mailed}` }
 	},
 
 	withdraw: async ({ locals, params }) => {

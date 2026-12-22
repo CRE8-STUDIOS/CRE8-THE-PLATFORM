@@ -13,7 +13,9 @@ const PUBLIC_ROUTES = new Set([
 	'/signup',
 	'/portal/signup',
 	'/auth/callback',
-	'/logout'
+	'/logout',
+	'/privacy',
+	'/terms'
 ])
 
 const GUEST_ROUTES = new Set([

@@ -5,11 +5,12 @@
 
 	/**
 	 * @type {{
+	 *   projectId: string,
 	 *   invoices: { id: string | null, invoice_number: string | null, status: string | null, issue_date: string | null, due_date: string | null, subtotal: number | null, vat_total: number | null, total: number | null, is_overdue: boolean | null,
 	 *     lines: { id: string, description: string, quantity: number, unit_price: number, vat_rate: number }[] }[]
 	 * }}
 	 */
-	const { invoices } = $props()
+	const { projectId, invoices } = $props()
 </script>
 
 <section class="portal-invoices card rough-edge">
@@ -30,6 +31,9 @@
 				Subtotal <Money value={subtotal} /> · btw <Money value={vat_total} /> ·
 				<strong>total <Money value={total} /></strong>
 			</p>
+			<a class="button button-secondary" href="/portal/{projectId}/invoices/{id}/pdf" download>
+				Download PDF
+			</a>
 		</article>
 	{:else}
 		<p>No facturen yet.</p>

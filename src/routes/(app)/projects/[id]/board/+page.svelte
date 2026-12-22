@@ -18,6 +18,7 @@
 		<button>+ Task</button>
 	</form>
 	{#if form?.message}<p class="project-board-error" role="alert">{form.message}</p>{/if}
+	{#if form?.moved}<p class="project-board-note" role="status">{form.success}</p>{/if}
 	<p class="project-board-note">
 		{empty
 			? 'Add your first task. Give it a date and it shows up in your agenda.'
@@ -25,7 +26,7 @@
 	</p>
 	<div class="project-board-columns">
 		{#each data.columns as column (column.heading)}
-			<BoardColumn heading={column.heading} cards={column.cards} />
+			<BoardColumn {...column} moveAction="?/move" />
 		{/each}
 	</div>
 </section>

@@ -1,9 +1,13 @@
 <script>
+	import { BOARD_COLUMNS } from '#lib/agenda/lists.js'
+
 	/**
 	 * One column of the project board: cards with a title and one status line.
-	 * @type {{ heading: string, cards: { id: string, title: string, status: string }[] }}
+	 * Each card can move to another column.
+	 * @type {{ heading: string, status: string, moveAction: string, cards: { id: string, title: string, status: string, feedback?: string | null }[] }}
 	 */
-	const { heading, cards } = $props()
+	const { heading, status, moveAction, cards } = $props()
+	const moves = $derived(BOARD_COLUMNS.filter((column) => column.status !== status))
 	const id = $derived(`board-${heading.toLowerCase().replaceAll(' ', '-')}`)
 </script>
 
@@ -15,7 +19,22 @@
 				<a href="/agenda/{card.id}">
 					<span class="board-card-title">{card.title}</span>
 					{#if card.status}<span class="board-card-status">{card.status}</span>{/if}
+					{#if card.feedback}<span class="board-card-status">"{card.feedback}"</span>{/if}
 				</a>
+				<form method="POST" action={moveAction}>
+					<input type="hidden" name="id" value={card.id} />
+					<select
+						name="to"
+						aria-label="Move {card.title}"
+						onchange={(event) => event.currentTarget.form?.requestSubmit()}
+					>
+						<option value="">Move to…</option>
+						{#each moves as move (move.status)}<option value={move.status}>
+								{move.heading}
+							</option>{/each}
+					</select>
+					<noscript><button>Move</button></noscript>
+				</form>
 			</li>
 		{:else}
 			<li class="board-empty">Nothing here</li>
@@ -78,6 +97,17 @@
 	.board-card-status {
 		color: var(--color-text-calm);
 		font-size: var(--font-size-agenda-meta);
+	}
+
+	select {
+		inline-size: 100%;
+		min-block-size: var(--size-touch);
+		padding-inline: var(--space-s);
+		border: 0;
+		background: transparent;
+		color: var(--color-text-calm);
+		font-size: var(--font-size-agenda-meta);
+		cursor: pointer;
 	}
 
 	.board-empty {

@@ -23,7 +23,7 @@
 				name="email"
 				type="email"
 				autocomplete="email"
-				value={form?.email ?? ''}
+				defaultValue={form?.email ?? ''}
 				aria-describedby={error ? 'forgot-error' : undefined}
 				aria-invalid={error ? 'true' : undefined}
 				required

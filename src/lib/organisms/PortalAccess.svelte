@@ -8,10 +8,10 @@
 	/**
 	 * @type {{
 	 *   access: { id: string, invited_email: string, accepted_at: string | null, last_seen_at: string | null }[],
-	 *   signupLink: string, clientEmail: string, timeZone: string
+	 *   signupLink: string, clientEmail: string, mails: boolean, timeZone: string
 	 * }}
 	 */
-	const { access, signupLink, clientEmail, timeZone } = $props()
+	const { access, signupLink, clientEmail, mails, timeZone } = $props()
 </script>
 
 <section class="portal-access card rough-edge">
@@ -41,7 +41,8 @@
 		<Button variant="primary">Invite</Button>
 	</form>
 	<p>
-		Invitation emails come later. For now, send your client this signup link: <a href={signupLink}>
+		{mails ? 'They get an email with this signup link:' : 'Send your client this signup link:'}
+		<a href={signupLink}>
 			{signupLink}
 		</a>
 	</p>

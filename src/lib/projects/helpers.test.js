@@ -128,7 +128,7 @@ describe('stepHref', () => {
 			'/projects/p1/docs/briefing'
 		)
 		expect(stepHref({ label: 'Quote', step_type: 'client_approval' }, '/projects/p1')).toBe(
-			'/projects/p1/docs'
+			'/projects/p1/quote'
 		)
 		expect(stepHref({ label: 'Shoot day', step_type: 'appointment' }, '/projects/p1')).toBe(null)
 	})

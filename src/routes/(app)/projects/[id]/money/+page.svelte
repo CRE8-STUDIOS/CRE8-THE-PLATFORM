@@ -1,14 +1,9 @@
 <script>
-	import { enhance } from '$app/forms'
 	import CalmSection from '#lib/molecules/CalmSection.svelte'
 	import { euro } from '#lib/utils/format.js'
 
-	const { data, form } = $props()
+	const { data } = $props()
 	const project = $derived(data.project)
-	const keep =
-		() =>
-		(/** @type {any} */ { update }) =>
-			update({ reset: false })
 	const aboveTarget = $derived(
 		data.lines.perHour !== null && data.target !== null ? data.lines.perHour >= data.target : null
 	)
@@ -27,33 +22,21 @@
 		</label>
 	</div>
 
-	{#if form?.message}<p class="money-error" role="alert">{form.message}</p>{/if}
-
 	<CalmSection id="money-quote" heading="Quote">
-		<form class="money-quote" method="POST" action="?/quote" use:enhance={keep}>
-			{#if data.quote}<input type="hidden" name="quote_id" value={data.quote.id} />{/if}
-			<label for="quote-amount">Amount excl. btw</label>
-			<input
-				id="quote-amount"
-				class="money-secret-input"
-				name="amount_excl_vat"
-				inputmode="decimal"
-				value={data.quote?.amount_excl_vat ?? project.price ?? ''}
-			/>
-			<label for="quote-status">Status</label>
-			<select id="quote-status" name="status">
-				{#each ['draft', 'sent', 'accepted', 'declined'] as status (status)}
-					<option value={status} selected={(data.quote?.status ?? 'draft') === status}>
-						{status}
-					</option>
-				{/each}
-			</select>
-			<button>{data.quote ? 'Save quote' : 'Make quote'}</button>
-		</form>
-		{#if data.quoteTotal !== null}
-			<p class="money-quiet">
-				Client pays <span class="money-amount" data-amount={euro(data.quoteTotal)}></span> incl. btw.
-			</p>
+		{#snippet aside()}
+			<a href="/projects/{project.id}/quote">{data.quote ? 'Open quote' : 'Make a quote'}</a>
+		{/snippet}
+		{#if data.quote}
+			<dl>
+				<div>
+					<dt>{data.quote.quote_number ?? 'Quote'} · {data.quote.status}</dt>
+					<dd>
+						<span class="money-amount" data-amount={euro(data.quote.amount_excl_vat)}></span> excl. btw
+					</dd>
+				</div>
+			</dl>
+		{:else}
+			<p class="money-quiet">No quote yet.</p>
 		{/if}
 	</CalmSection>
 
@@ -151,13 +134,7 @@
 		font-size: var(--font-size-agenda-meta);
 	}
 
-	.money-error {
-		color: var(--color-error);
-		font-size: var(--font-size-small);
-	}
-
-	.money-toggle,
-	button {
+	.money-toggle {
 		display: inline-flex;
 		align-items: center;
 		min-block-size: var(--size-touch);
@@ -192,36 +169,6 @@
 
 	.money:has(#show-money:checked) .money-amount::after {
 		content: attr(data-amount);
-	}
-
-	.money-secret-input {
-		-webkit-text-security: disc;
-	}
-
-	.money:has(#show-money:checked) .money-secret-input {
-		-webkit-text-security: none;
-	}
-
-	.money-quote {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-xs) var(--space-s);
-	}
-
-	.money-quote label {
-		font-size: var(--font-size-label);
-		font-weight: var(--font-weight-heading);
-		text-transform: uppercase;
-	}
-
-	.money-quote input,
-	.money-quote select {
-		inline-size: auto;
-		flex: 0 1 10rem;
-		border: var(--line-quiet);
-		border-radius: var(--radius-pill);
-		background: transparent;
 	}
 
 	dl {

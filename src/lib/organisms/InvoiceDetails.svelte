@@ -6,7 +6,7 @@
 
 	/**
 	 * @type {{
-	 *   invoice: { status: string | null, is_overdue: boolean | null, days_overdue: number | null, issue_date: string | null, due_date: string | null, sent_at: string | null, paid_at: string | null, notes: string | null, credits_invoice_id: string | null, issuer_details: unknown, client_details: unknown },
+	 *   invoice: { status: string | null, is_overdue: boolean | null, days_overdue: number | null, issue_date: string | null, due_date: string | null, delivered_on: string | null, sent_at: string | null, paid_at: string | null, notes: string | null, credits_invoice_id: string | null, issuer_details: unknown, client_details: unknown },
 	 *   project: { id: string, title: string } | null,
 	 *   timeZone: string
 	 * }}
@@ -53,6 +53,9 @@
 			</span>
 		</AmountRow>
 		<AmountRow label="Issued">{invoice.issue_date ?? 'Not yet'}</AmountRow>
+		<AmountRow label="Delivered">
+			{invoice.delivered_on ?? invoice.issue_date ?? 'Not set'}
+		</AmountRow>
 		<AmountRow label="Due">{invoice.due_date ?? 'Not set'}</AmountRow>
 		<AmountRow label="Sent"><DateTime value={invoice.sent_at} {timeZone} /></AmountRow>
 		{#if invoice.paid_at}

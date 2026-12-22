@@ -54,7 +54,7 @@ export const load = async ({ locals, params }) => {
 			text: paid ? 'Docs & agreements' : 'Docs',
 			help: 'Your briefing, debriefing, contract, quote and factuur, and the deal: feedback rounds and who may use the work for how long.',
 			badge: (contract?.status === 'sent' ? 1 : 0) + (answeredDocs ?? 0),
-			also: [`${base}/contract`]
+			also: [`${base}/contract`, `${base}/quote`]
 		},
 		...(paid
 			? [

@@ -1,12 +1,5 @@
-import { cardStatus, deadlineText } from '#lib/agenda/lists.js'
+import { BOARD_COLUMNS, cardStatus, deadlineText } from '#lib/agenda/lists.js'
 import { todayIn } from '#lib/utils/dates.js'
-
-const COLUMNS = [
-	{ status: 'todo', heading: 'Todo' },
-	{ status: 'in_progress', heading: 'In progress' },
-	{ status: 'in_review', heading: 'In review' },
-	{ status: 'done', heading: 'Done' }
-]
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ locals, url }) => {
@@ -33,7 +26,7 @@ export const load = async ({ locals, url }) => {
 	const { data: cards } = chosen
 		? await supabase
 				.from('agenda_items')
-				.select('id, title, board_status, client_review_status, due_date')
+				.select('id, title, board_status, client_review_status, client_feedback, due_date')
 				.eq('project_id', chosen.id)
 				.not('board_status', 'is', null)
 				.order('due_date', { nullsFirst: false })
@@ -56,11 +49,16 @@ export const load = async ({ locals, url }) => {
 						.join(' · ')
 				}
 			: null,
-		columns: COLUMNS.map((column) => ({
-			heading: column.heading,
+		columns: BOARD_COLUMNS.map((column) => ({
+			...column,
 			cards: (cards ?? [])
 				.filter((card) => card.board_status === column.status)
-				.map((card) => ({ id: card.id, title: card.title, status: cardStatus(card, client) }))
+				.map((card) => ({
+					id: card.id,
+					title: card.title,
+					status: cardStatus(card, client),
+					feedback: card.client_review_status === 'changes_requested' ? card.client_feedback : null
+				}))
 		}))
 	}
 }

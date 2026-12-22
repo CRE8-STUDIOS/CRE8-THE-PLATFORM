@@ -38,7 +38,7 @@
 			name="email"
 			type="email"
 			autocomplete="email"
-			value={form?.email ?? ''}
+			defaultValue={form?.email ?? ''}
 			aria-describedby={describedby}
 			aria-invalid={invalid}
 			required
@@ -59,6 +59,13 @@
 	</form>
 {/if}
 
+{#if !waiting}
+	<p class="signup-terms">
+		By making an account you agree to the <a href="/terms">terms</a>. Read what happens with your
+		data in <a href="/privacy">privacy</a>.
+	</p>
+{/if}
+
 <p class="signup-switch">
 	Already have an account? <a href="/login/form?as={kind}">Log in</a>
 </p>
@@ -71,6 +78,11 @@
 		max-inline-size: var(--size-auth-form);
 		gap: var(--space-s);
 		inline-size: 100%;
+	}
+
+	.signup-terms {
+		max-inline-size: var(--size-auth-form);
+		font-size: var(--font-size-small);
 	}
 
 	.signup-switch {

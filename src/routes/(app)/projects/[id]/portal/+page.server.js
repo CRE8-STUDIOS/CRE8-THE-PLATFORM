@@ -1,4 +1,5 @@
 import { id, text, failMessage, failWith } from '#lib/server/form.js'
+import { emailConnected, mailClient } from '#lib/server/email.js'
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ locals, params, url }) => {
@@ -8,12 +9,16 @@ export const load = async ({ locals, params, url }) => {
 		.eq('project_id', params.id)
 		.order('invited_at')
 
-	return { access: access ?? [], signupLink: `${url.origin}/portal/signup` }
+	return {
+		access: access ?? [],
+		signupLink: `${url.origin}/portal/signup`,
+		mails: emailConnected()
+	}
 }
 
 /** @type {import('./$types').Actions} */
 export const actions = {
-	invite: async ({ request, locals, params }) => {
+	invite: async ({ request, locals, params, url }) => {
 		const { supabase } = locals
 		const email = text(await request.formData(), 'email')
 		if (!email) return failMessage('Fill in an email address.')
@@ -32,7 +37,11 @@ export const actions = {
 			invited_email: email.toLowerCase()
 		})
 		if (error) return failWith(error)
-		return { success: `Invited ${email}. Send them the signup link below.` }
+		const mailed = await mailClient(
+			{ locals, url },
+			{ kind: 'invite', projectId: params.id, to: email.toLowerCase(), path: '/portal/signup' }
+		)
+		return { success: `Invited ${email}. ${mailed}` }
 	},
 
 	remove: async ({ request, locals }) => {

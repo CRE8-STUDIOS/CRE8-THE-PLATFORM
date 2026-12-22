@@ -16,6 +16,8 @@ Built with [SvelteKit 3](https://svelte.dev/docs/kit) (Svelte 5, runes) and [Sup
    (Supabase dashboard, Connect).
 3. In the Supabase dashboard, go to **Authentication**, then **URL Configuration** and set the Site URL to
    `http://localhost:5173` and add `http://localhost:5173/**` to the Redirect URLs.
+   To send emails, also fill in `RESEND_API_KEY` and `EMAIL_FROM`, with a domain that is verified in
+   [Resend](https://resend.com/domains). Without them everything works, but no email is sent.
 4. Start the app:
 
    ```sh

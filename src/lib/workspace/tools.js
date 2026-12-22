@@ -6,7 +6,7 @@ export const countText = (
 ) => (!count ? `No ${many} yet` : `${count} ${count === 1 ? one : many}`)
 
 /**
- * The three tools on the workspace. The whiteboard does not exist yet.
+ * The tools on the workspace and the tools page.
  * @param {{ moodboards: number | null, notes: number | null }} counts
  */
 export const workspaceTools = ({ moodboards, notes }) => [
@@ -21,6 +21,5 @@ export const workspaceTools = ({ moodboards, notes }) => [
 		line: 'Ideas, briefs and to remember',
 		count: countText(notes, 'note', 'notes'),
 		href: '/notes'
-	},
-	{ name: 'Whiteboard', line: 'Sketch, map and mind map', count: 'Coming soon', href: null }
+	}
 ]

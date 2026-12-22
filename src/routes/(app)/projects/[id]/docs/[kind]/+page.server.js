@@ -8,7 +8,7 @@ import {
 } from '#lib/documents/content.js'
 import { DOCUMENTS_BUCKET, latestDocument, withImageLinks } from '#lib/server/documents.js'
 import { shortDate } from '#lib/projects/helpers.js'
-import { sendDocumentEmail } from '#lib/server/email.js'
+import { mailClient } from '#lib/server/email.js'
 
 /** @typedef {import('#lib/documents/content.js').Section} Section */
 
@@ -254,9 +254,9 @@ export const actions = {
 		redirect(303, `/projects/${params.id}/docs/${kind}`)
 	},
 
-	/** Puts the document in the client portal; the email follows once email is connected */
-	send: async ({ locals, params }) => {
-		const { supabase, user } = locals
+	/** Puts the document in the client portal and emails the client */
+	send: async ({ locals, params, url }) => {
+		const { supabase } = locals
 		const kind = kindOf(params.kind)
 		const doc = await latestDocument(supabase, params.id, kind)
 		if (!doc || doc.status !== 'draft') return failMessage('Only a draft can be sent.')
@@ -265,19 +265,14 @@ export const actions = {
 		)
 		if (doc.source === 'written' && !written) return failMessage('Write something first.')
 
-		const [{ data: access }, { data: project }, { data: profile }] = await Promise.all([
+		const [{ data: access }, { data: project }] = await Promise.all([
 			supabase
 				.from('portal_access')
 				.select('invited_email')
 				.eq('project_id', params.id)
 				.limit(1)
 				.maybeSingle(),
-			supabase.from('projects').select('title, project_type').eq('id', params.id).single(),
-			supabase
-				.from('profiles')
-				.select('name, business_name')
-				.eq('id', user?.id ?? '')
-				.single()
+			supabase.from('projects').select('project_type').eq('id', params.id).single()
 		])
 		if (project?.project_type !== 'client')
 			return failMessage('Only client projects have a portal to send to.')
@@ -289,13 +284,11 @@ export const actions = {
 			.eq('id', doc.id)
 		if (sendError) return failWith(sendError)
 
-		await sendDocumentEmail({
-			to: access.invited_email,
-			project: project.title,
-			kind,
-			freelancer: profile?.business_name || profile?.name || ''
-		})
-		return { success: 'Sent.', sent: true }
+		const mailed = await mailClient(
+			{ locals, url },
+			{ kind, projectId: params.id, path: `/portal/${params.id}/documents/${kind}` }
+		)
+		return { success: `Sent. ${mailed}`, sent: true }
 	},
 
 	/** Marks a comment of the client as used in the debriefing */

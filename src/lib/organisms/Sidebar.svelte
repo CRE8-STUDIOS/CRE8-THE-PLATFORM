@@ -14,7 +14,6 @@
 		{ href: '/tools', text: 'Tools' },
 		{ href: '/finance', text: 'Finance' },
 		{ href: '/guide', text: 'Guide' },
-		{ href: '/assistant', text: 'Assistant', tag: 'V2' },
 		{ href: '/settings', text: 'Settings' }
 	]
 
