@@ -1,7 +1,8 @@
-import { deadlineText, whenText } from '#lib/agenda/lists.js'
+import { deadlineText, meetingRequestRow, whenText } from '#lib/agenda/lists.js'
 import { dateOf } from '#lib/agenda/grid.js'
 import { itemHref } from '#lib/agenda/timeline.js'
 import { loadAgendaRange, loadProjectDeadlines } from '#lib/server/agenda.js'
+import { checkbox, id, failWith } from '#lib/server/form.js'
 import { addDays, todayIn } from '#lib/utils/dates.js'
 
 /** How far ahead appointments and deadlines are listed */
@@ -13,7 +14,7 @@ export const load = async ({ locals }) => {
 	const { supabase, timezone } = locals
 	const today = todayIn(timezone)
 
-	const [items, projectDeadlines, untimed] = await Promise.all([
+	const [items, projectDeadlines, untimed, meetingRequests] = await Promise.all([
 		loadAgendaRange(supabase, today, addDays(today, DEADLINE_DAYS), timezone),
 		loadProjectDeadlines(supabase, today, addDays(today, DEADLINE_DAYS)),
 		supabase
@@ -22,6 +23,11 @@ export const load = async ({ locals }) => {
 			.eq('type', 'errand')
 			.is('starts_at', null)
 			.eq('status', 'open')
+			.order('created_at'),
+		supabase
+			.from('meeting_requests')
+			.select('id, starts_at, ends_at, message, projects(title, clients(name, company))')
+			.eq('status', 'pending')
 			.order('created_at')
 	])
 
@@ -57,6 +63,9 @@ export const load = async ({ locals }) => {
 		}))
 
 	return {
+		meetingRequests: (meetingRequests.data ?? []).map((request) =>
+			meetingRequestRow(request, today, timezone)
+		),
 		meetings: timedRows('meeting'),
 		errands: [
 			...timedRows('errand'),
@@ -68,5 +77,23 @@ export const load = async ({ locals }) => {
 			}))
 		],
 		deadlines
+	}
+}
+
+/** @type {import('./$types').Actions} */
+export const actions = {
+	answerMeeting: async ({ request, locals }) => {
+		const formData = await request.formData()
+		const accept = checkbox(formData, 'accept')
+		const { error: answerError } = await locals.supabase.rpc('respond_to_meeting_request', {
+			p_id: id(formData),
+			p_accept: accept
+		})
+		if (answerError) return failWith(answerError)
+		return {
+			success: accept
+				? 'Meeting accepted. It is in your agenda now.'
+				: 'Meeting declined. Your client sees it in the portal.'
+		}
 	}
 }

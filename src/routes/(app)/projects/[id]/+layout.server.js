@@ -52,12 +52,17 @@ export const load = async ({ locals, params }) => {
 		{
 			href: `${base}/docs`,
 			text: paid ? 'Docs & agreements' : 'Docs',
-			help: 'Your briefing, debriefing and the deal: contract, feedback rounds and who may use the work for how long.',
+			help: 'Your briefing, debriefing, contract, quote and factuur, and the deal: feedback rounds and who may use the work for how long.',
 			badge: (contract?.status === 'sent' ? 1 : 0) + (answeredDocs ?? 0),
 			also: [`${base}/contract`]
 		},
 		...(paid
 			? [
+					{
+						href: `${base}/updates`,
+						text: 'Updates',
+						help: 'Post progress here. Your client sees the updates you share in the portal.'
+					},
 					{
 						href: `${base}/money`,
 						text: 'Money',

@@ -7,6 +7,7 @@ import {
 	currentItem,
 	deadlineLine,
 	leaveTime,
+	meetingRequestsText,
 	minutesBetween,
 	nextStep,
 	projectStage,
@@ -52,14 +53,15 @@ export const loadOverview = async (supabase, { timeZone, clock }) => {
 		invoices,
 		contracts,
 		requests,
+		meetingRequests,
 		projectCount,
 		itemCount
 	] = await Promise.all([
 		loadAgendaRange(supabase, today, addDays(today, 1), timeZone),
 		supabase
 			.from('projects')
-			.select('id, title, deadline, clients(name, company)')
-			.eq('status', 'active')
+			.select('id, title, status, deadline, clients(name, company)')
+			.in('status', ['draft', 'active'])
 			.order('deadline', { nullsFirst: false }),
 		supabase
 			.from('agenda_items')
@@ -88,6 +90,10 @@ export const loadOverview = async (supabase, { timeZone, clock }) => {
 			.from('requests')
 			.select('id, title, project_id, projects(clients(name, company))')
 			.eq('status', 'sent'),
+		supabase
+			.from('meeting_requests')
+			.select('id', { count: 'exact', head: true })
+			.eq('status', 'pending'),
 		supabase.from('projects').select('id', { count: 'exact', head: true }),
 		supabase.from('agenda_items').select('id', { count: 'exact', head: true })
 	])
@@ -240,6 +246,7 @@ export const loadOverview = async (supabase, { timeZone, clock }) => {
 		rightNow,
 		upNext: upNext(items, now, timeZone),
 		meetings,
+		meetingRequests: meetingRequestsText(meetingRequests.count ?? 0),
 		toSend,
 		tasks,
 		deadlines,
@@ -248,6 +255,7 @@ export const loadOverview = async (supabase, { timeZone, clock }) => {
 			return {
 				id: project.id,
 				title: project.title,
+				draft: project.status === 'draft',
 				stage: projectStage(own),
 				client: clientName(project.clients) ?? 'Own project',
 				deadline: project.deadline,

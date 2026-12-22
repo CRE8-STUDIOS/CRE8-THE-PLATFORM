@@ -3,14 +3,16 @@
 	import OverviewRow from '#lib/molecules/OverviewRow.svelte'
 
 	/**
-	 * Today's meetings, and under them what is waiting to be sent or signed.
+	 * Today's meetings, one quiet row when clients wait for an answer to a meeting
+	 * request, and under them what is waiting to be sent or signed.
 	 * Titles and states only, never an amount.
 	 * @type {{
 	 *   meetings: { id: string, href: string, time: string, title: string, place: string | null, end: string | null }[],
+	 *   meetingRequests: string | null,
 	 *   toSend: { id: string, kind: string, title: string, line: string, status: string, href: string }[]
 	 * }}
 	 */
-	const { meetings, toSend } = $props()
+	const { meetings, meetingRequests, toSend } = $props()
 </script>
 
 <OverviewCard id="meetings-heading" heading="Meetings" meta="{meetings.length} today">
@@ -27,6 +29,11 @@
 		</ul>
 	{:else}
 		<p class="overview-quiet">No meetings today.</p>
+	{/if}
+	{#if meetingRequests}
+		<ul class="overview-list">
+			<OverviewRow href="/agenda/appointments" title={meetingRequests} end="Answer" />
+		</ul>
 	{/if}
 
 	<div class="overview-sub">

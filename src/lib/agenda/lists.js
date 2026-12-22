@@ -1,4 +1,4 @@
-import { addDays, formatTime } from '#lib/utils/dates.js'
+import { addDays, formatTime, toLocalInput } from '#lib/utils/dates.js'
 
 /** Order of task priorities, must first; tasks without one come after could */
 const PRIORITY_ORDER = /** @type {Record<string, number>} */ ({
@@ -74,6 +74,25 @@ export const whenText = (
 				: format(day, { weekday: 'short', day: 'numeric', month: 'short' })
 	return iso ? `${label} ${formatTime(iso, timeZone)}` : label
 }
+
+/**
+ * A meeting request as one calm row: when, who asks and the message.
+ * @param {{ id: string, starts_at: string, ends_at: string, message: string | null, projects: { title: string, clients: { name: string, company: string | null } | null } | null }} request
+ * @param {string} today
+ * @param {string} timeZone
+ */
+export const meetingRequestRow = (
+	{ id, starts_at, ends_at, message, projects },
+	today,
+	timeZone
+) => ({
+	id,
+	when: `${whenText(toLocalInput(starts_at, timeZone).slice(0, 10), starts_at, today, timeZone)} to ${formatTime(ends_at, timeZone)}`,
+	who: [projects?.clients?.company || projects?.clients?.name || 'Your client', projects?.title]
+		.filter(Boolean)
+		.join(' · '),
+	message
+})
 
 /** "Today", "In 2 days", or the date when it is more than two weeks away */
 export const deadlineText = (/** @type {string} */ day, /** @type {string} */ today) => {

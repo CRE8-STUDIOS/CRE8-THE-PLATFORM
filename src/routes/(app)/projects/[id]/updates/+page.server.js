@@ -8,7 +8,7 @@ export const load = async ({ locals, params }) => {
 		.eq('project_id', params.id)
 		.order('created_at', { ascending: false })
 
-	return { updates: updates ?? [] }
+	return { calm: true, updates: updates ?? [], timezone: locals.timezone }
 }
 
 /** @type {import('./$types').Actions} */

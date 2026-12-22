@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - With the KOR the tax page shows the turnover this year against the KOR limit, with a warning from 80%
 - Contacts shows your clients with their details, open amount and facturen
 - Default btw rate and the percentage to set aside for income tax in Settings
+- Send the confirmation email again after signing up
+- The docs tab lists the contract, quotes and facturen of a project under documents
 
 ### Changed
 
@@ -21,6 +23,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - New facturen get no btw with the KOR, unless they are reverse charge or outside the EU
+- Reset password: the link from the email now opens the page to choose a new password, an expired link goes back to forgot password
+- Signup with an email that already has an account now says so and links to login and reset password, instead of waiting for an email that never comes
+- Login errors are written in plain words
+- New projects show up on the overview while they are still a draft: in active projects with a quiet Draft label, in deadlines, in the clock in choice and in the planning
+- Meeting requests from clients can be answered at the top of Appointments, and the overview says when requests are waiting
+- Project updates have their own Updates tab on client projects, in the calm line style of the other tabs
 
 ### Removed
 
