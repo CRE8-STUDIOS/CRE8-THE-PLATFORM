@@ -805,6 +805,7 @@ export type Database = {
           client_id: string
           created_at: string
           credits_invoice_id: string | null
+          delivered_on: string | null
           due_date: string | null
           id: string
           invoice_number: string | null
@@ -831,6 +832,7 @@ export type Database = {
           client_id: string
           created_at?: string
           credits_invoice_id?: string | null
+          delivered_on?: string | null
           due_date?: string | null
           id?: string
           invoice_number?: string | null
@@ -856,6 +858,7 @@ export type Database = {
           client_id?: string
           created_at?: string
           credits_invoice_id?: string | null
+          delivered_on?: string | null
           due_date?: string | null
           id?: string
           invoice_number?: string | null
@@ -1674,10 +1677,78 @@ export type Database = {
           },
         ]
       }
+      quote_lines: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          position: number
+          quantity: number
+          quote_id: string
+          unit_price: number
+          updated_at: string
+          user_id: string
+          vat_rate: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          position?: number
+          quantity?: number
+          quote_id: string
+          unit_price: number
+          updated_at?: string
+          user_id?: string
+          vat_rate?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          position?: number
+          quantity?: number
+          quote_id?: string
+          unit_price?: number
+          updated_at?: string
+          user_id?: string
+          vat_rate?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_lines_quote_id_user_id_fkey"
+            columns: ["quote_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "quote_lines_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quotes: {
         Row: {
           accepted_at: string | null
           amount_excl_vat: number | null
+          client_details: Json | null
+          client_note: string | null
+          declined_at: string | null
+          intro: string | null
+          issuer_details: Json | null
+          quote_number: string | null
+          signature_data: string | null
+          signed_by: string | null
+          signed_ip: unknown
+          total: number
+          valid_until: string | null
+          vat_total: number
+          vat_treatment: Database["public"]["Enums"]["vat_treatment"]
           created_at: string
           id: string
           project_id: string
@@ -1690,6 +1761,19 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           amount_excl_vat?: number | null
+          client_details?: Json | null
+          client_note?: string | null
+          declined_at?: string | null
+          intro?: string | null
+          issuer_details?: Json | null
+          quote_number?: string | null
+          signature_data?: string | null
+          signed_by?: string | null
+          signed_ip?: unknown
+          total?: number
+          valid_until?: string | null
+          vat_total?: number
+          vat_treatment?: Database["public"]["Enums"]["vat_treatment"]
           created_at?: string
           id?: string
           project_id: string
@@ -1701,6 +1785,19 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           amount_excl_vat?: number | null
+          client_details?: Json | null
+          client_note?: string | null
+          declined_at?: string | null
+          intro?: string | null
+          issuer_details?: Json | null
+          quote_number?: string | null
+          signature_data?: string | null
+          signed_by?: string | null
+          signed_ip?: unknown
+          total?: number
+          valid_until?: string | null
+          vat_total?: number
+          vat_treatment?: Database["public"]["Enums"]["vat_treatment"]
           created_at?: string
           id?: string
           project_id?: string
@@ -2394,6 +2491,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined }
       get_available_slots: {
         Args: { p_days?: number; p_from?: string; p_project_id: string }
         Returns: {
@@ -2411,6 +2509,15 @@ export type Database = {
       my_client_account_id: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      portal_contact: {
+        Args: { p_project_id: string }
+        Returns: {
+          client_name: string
+          freelancer_email: string
+          freelancer_name: string
+          project_title: string
+        }[]
       }
       portal_projects: {
         Args: Record<PropertyKey, never>
@@ -2484,6 +2591,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      respond_to_quote: {
+        Args: {
+          p_approve: boolean
+          p_note?: string
+          p_quote_id: string
+          p_signature?: string
+        }
+        Returns: undefined
       }
       respond_to_request: {
         Args: { p_approve: boolean; p_request_id: string; p_signature?: string }
