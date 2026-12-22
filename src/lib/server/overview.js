@@ -58,8 +58,8 @@ export const loadOverview = async (supabase, { timeZone, clock }) => {
 		loadAgendaRange(supabase, today, addDays(today, 1), timeZone),
 		supabase
 			.from('projects')
-			.select('id, title, deadline, clients(name, company)')
-			.eq('status', 'active')
+			.select('id, title, status, deadline, clients(name, company)')
+			.in('status', ['draft', 'active'])
 			.order('deadline', { nullsFirst: false }),
 		supabase
 			.from('agenda_items')
@@ -248,6 +248,7 @@ export const loadOverview = async (supabase, { timeZone, clock }) => {
 			return {
 				id: project.id,
 				title: project.title,
+				draft: project.status === 'draft',
 				stage: projectStage(own),
 				client: clientName(project.clients) ?? 'Own project',
 				deadline: project.deadline,

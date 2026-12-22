@@ -33,7 +33,7 @@ export const loadPlanningData = async (supabase, today, timeZone) => {
 		await Promise.all([
 			itemsStartingToday(supabase, 'meeting', range),
 			itemsStartingToday(supabase, 'errand', range),
-			supabase.from('projects').select('title').eq('status', 'active').order('deadline'),
+			supabase.from('projects').select('title').in('status', ['draft', 'active']).order('deadline'),
 			supabase.from('projects').select('title').eq('deadline', today),
 			supabase
 				.from('agenda_items')
