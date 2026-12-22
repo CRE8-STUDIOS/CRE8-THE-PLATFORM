@@ -2,7 +2,7 @@ import { redirect } from '@sveltejs/kit'
 import { text, failMessage, failWith } from '#lib/server/form.js'
 import { clientOptions } from '#lib/server/projects.js'
 import { todayIn } from '#lib/utils/dates.js'
-import { EU_COUNTRIES } from '#lib/utils/constants.js'
+import { vatTreatmentFor } from '#lib/finance/helpers.js'
 
 const sum = (/** @type {Record<string, unknown>[]} */ rows, /** @type {string} */ key) =>
 	rows.reduce((total, row) => total + Number(row[key] ?? 0), 0)
@@ -78,20 +78,19 @@ export const actions = {
 		const clientId = text(formData, 'client_id') ?? project?.client_id
 		if (!clientId) return failMessage('Choose a client (or a project that has one).')
 
-		const { data: client } = await supabase
-			.from('clients')
-			.select('country, btw_number')
-			.eq('id', clientId)
-			.single()
-		const country = (client?.country ?? 'NL').toUpperCase()
-		const vat_treatment =
-			country === 'NL'
-				? 'standard'
-				: EU_COUNTRIES.includes(country)
-					? client?.btw_number
-						? 'reverse_charge'
-						: 'standard'
-					: 'outside_eu'
+		const [{ data: client }, { data: profile }] = await Promise.all([
+			supabase.from('clients').select('country, btw_number').eq('id', clientId).single(),
+			supabase
+				.from('profiles')
+				.select('uses_kor')
+				.eq('id', locals.user?.id ?? '')
+				.single()
+		])
+		const vat_treatment = vatTreatmentFor({
+			country: client?.country ?? null,
+			btwNumber: client?.btw_number ?? null,
+			usesKor: profile?.uses_kor ?? false
+		})
 
 		const { data, error } = await supabase
 			.from('invoices')
